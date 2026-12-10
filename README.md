@@ -6,6 +6,7 @@ Tier list des gemmes pour le jeu web [PokéCatch Online](https://pokecatch-onlin
 - Équipes conseillées pour les 6 zones du Souterrain
 - Pokédex avec recherche, filtres et tri
 - Fiche de chaque Pokémon : scores, rang, zones, statistiques
+- Équipes du Souterrain filtrables : raretés, seulement mes Pokémon, évolutions finales, sans Méga, Pokémon masqués
 - « Mes Pokémon » : import de sa collection depuis le jeu grâce à un favori, sans mot de passe
 
 Site statique : tout tient dans `index.html`. Les sprites sont chargés depuis le serveur de PokéCatch.

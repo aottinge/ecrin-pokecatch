@@ -58,8 +58,17 @@ table.tl{border-collapse:separate;border-spacing:0;width:100%}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
 .chip{font-size:13px;padding:2px 10px;border-radius:999px;background:var(--c);color:#1b1b1b}
 .zone ol{margin:0;padding:0;list-style:none}
-.zone li button{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;min-height:40px;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:4px 2px}
-.zone li:first-child button{border-top:0}
+.zone li{display:flex;align-items:center;border-top:1px solid var(--line)}.zone li:first-child{border-top:0}
+.zone li>button[data-id]{flex:1;display:grid;grid-template-columns:22px 36px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:44px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:2px}
+.zone li .pic{width:36px;height:36px}.zone li.own span{color:var(--ruby);font-weight:600}
+.hide{flex:none;width:36px;height:36px;border:0;border-radius:50%;background:none;color:var(--mute);font-size:18px;cursor:pointer}.hide:hover{background:var(--jade2);color:var(--ink)}
+.zf{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
+.zf label{display:inline-flex;align-items:center;gap:8px;min-height:36px;cursor:pointer;font-size:15px}
+.zf input[type=checkbox]{width:18px;height:18px;accent-color:var(--jade)}
+.zf .lab{font-size:13px;color:var(--mute);width:100%}
+.zf .rr{display:flex;flex-wrap:wrap;gap:4px 14px}
+.hid{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%}
+.hid button{font:13px Inter,sans-serif;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:inherit;cursor:pointer}
 .zone li em{font-style:normal;color:var(--mute);font-size:13px}
 .num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 .dexbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
@@ -119,8 +128,15 @@ textarea{width:100%;min-height:90px;font:14px ui-monospace,monospace;border-radi
 </div></section>
 
 <section class="band" id="zonesec"><div class="wrap">
-  <div class="sec"><div><h2>Équipes du Souterrain</h2><p class="note" style="margin:6px 0 0">Dix Pokémon par zone, une seule place par espèce, rangés par score sur 100.</p></div>
-  <div class="seg" id="zmode"></div></div>
+  <div class="sec"><div><h2>Équipes du Souterrain</h2><p class="note" style="margin:6px 0 0">Dix Pokémon par zone, une seule place par espèce, rangés par score sur 100. Le × retire un Pokémon des équipes.</p></div></div>
+  <div class="zf">
+    <div class="rr"><span class="lab">Raretés prises en compte</span><span id="zrar"></span></div>
+    <div class="rr"><span class="lab">Options</span>
+      <label><input type="checkbox" id="zown"> Seulement mes Pokémon</label>
+      <label><input type="checkbox" id="zfin"> Évolutions finales seulement</label>
+      <label><input type="checkbox" id="zmega"> Sans formes Méga ni Primo</label></div>
+    <div class="hid" id="zhid"></div>
+  </div>
   <div class="zones" id="zones"></div>
 </div></section>
 
@@ -1055,7 +1071,10 @@ const P=RAW.trim().split('\n').map(l=>{const f=l.split('|');const z=f[10].split(
   p.score={boss:f[8]/10,tower:f[9]/10,underground:Math.max(...z)};p.avg=(p.score.boss+p.score.tower+p.score.underground)/3;p.q=norm(p.name);return p});
 const byId=new Map(P.map(p=>[p.id,p]));
 
-let st={act:'underground',rar:'r',zmode:'sel',limit:60};
+let st={act:'underground',rar:'r',limit:60};
+let zf={rar:['c','u','r','m','l'],own:false,fin:false,mega:false,hidden:[]};
+try{Object.assign(zf,JSON.parse(localStorage.getItem('ecrin-zf')||'{}'))}catch(e){}
+const saveZf=()=>{try{localStorage.setItem('ecrin-zf',JSON.stringify(zf))}catch(e){}};
 let owned=new Set();try{owned=new Set(JSON.parse(localStorage.getItem('ecrin-owned')||'[]'))}catch(e){}
 const saveOwned=()=>{try{localStorage.setItem('ecrin-owned',JSON.stringify([...owned]))}catch(e){}};
 function readHash(){const h=location.hash.slice(1).split('-');if(ACT.some(a=>a[0]===h[0]))st.act=h[0];if(RAR.some(r=>r[1]===h[1]))st.rar=RAR.find(r=>r[1]===h[1])[0]}
@@ -1082,15 +1101,24 @@ function renderBoard(){const R=ranking(st.act,st.rar);
   boardnote.textContent=`${RAR.find(r=>r[0]===st.rar)[2]} · ${ACT.find(a=>a[0]===st.act)[1]}. Un Pokémon à deux types peut apparaître dans deux colonnes. Clique sur une gemme pour ouvrir sa fiche ; un contour rubis marque tes Pokémon.`}
 
 function renderZones(){zonesec.hidden=st.act!=='underground';if(zonesec.hidden)return;
-  const pool=P.filter(p=>st.zmode==='all'||p.rar===st.rar);
+  const hid=new Set(zf.hidden);
+  const pool=P.filter(p=>zf.rar.includes(p.rar)&&!hid.has(p.id)&&(!zf.own||owned.has(p.id))&&(!zf.fin||p.fin)&&(!zf.mega||p.rar!=='m'));
   const best=new Map();for(const p of pool){const s=best.get(p.base)||[];p.zones.forEach((v,z)=>{if(!s[z]||v>s[z].v)s[z]={p,v}});best.set(p.base,s)}
   const cand=[];for(const [sp,arr] of best)arr.forEach((c,z)=>cand.push({sp,z,...c}));
   cand.sort((a,b)=>b.v-a.v);const used=new Set(),teams=ZONES.map(()=>[]);
   for(const c of cand){if(used.has(c.sp)||teams[c.z].length>=10)continue;teams[c.z].push(c);used.add(c.sp)}
   const total=teams.flat().reduce((s,c)=>s+c.v,0);
   zones.innerHTML=teams.map((tm,z)=>`<div class="zone"><h3>Zone ${z+1}</h3><div class="chips">${ZONES[z].map(id=>`<span class="chip" style="--c:${T.get(id).color}">${T.get(id).name}</span>`).join('')}</div>
-    <ol>${tm.map((c,i)=>`<li><button type="button" data-id="${c.p.id}"><em>${i+1}</em><span>${esc(c.p.name)}</span><span class="num">${fmt.format(c.v)}</span></button></li>`).join('')||'<li class="empty">Aucun candidat</li>'}</ol></div>`).join('')
-    +`<p class="note" style="grid-column:1/-1">Total des six zones : ${fmt.format(total)}</p>`}
+    <ol>${tm.map((c,i)=>`<li${owned.has(c.p.id)?' class="own"':''}><button type="button" data-id="${c.p.id}"><em>${i+1}</em>${gem(c.p)}<span>${esc(c.p.name)}</span><span class="num">${fmt.format(c.v)}</span></button><button type="button" class="hide" data-hide="${c.p.id}" aria-label="Masquer ${esc(c.p.name)}">×</button></li>`).join('')||'<li class="empty">Aucun candidat avec ces filtres</li>'}</ol></div>`).join('')
+    +`<p class="note" style="grid-column:1/-1">Total des six zones : ${fmt.format(total)} · ${pool.length} Pokémon candidats</p>`;
+  zrar.innerHTML=RAR.map(r=>`<label><input type="checkbox" data-zr="${r[0]}"${zf.rar.includes(r[0])?' checked':''}> ${r[2]}</label>`).join('');
+  zown.checked=zf.own;zfin.checked=zf.fin;zmega.checked=zf.mega;
+  zhid.innerHTML=zf.hidden.length?`<span class="lab" style="width:auto">Masqués :</span>${zf.hidden.map(id=>byId.get(id)).filter(Boolean).map(p=>`<button type="button" data-unhide="${p.id}" aria-label="Réafficher ${esc(p.name)}">${esc(p.name)} ↺</button>`).join('')}<button type="button" data-unhide="all">Tout réafficher</button>`:''}
+document.addEventListener('click',e=>{const h=e.target.closest('[data-hide]'),u=e.target.closest('[data-unhide]');
+  if(h){zf.hidden.push(+h.dataset.hide);saveZf();renderZones()}
+  if(u){zf.hidden=u.dataset.unhide==='all'?[]:zf.hidden.filter(i=>i!==+u.dataset.unhide);saveZf();renderZones();if(drawer.classList.contains('open')&&drawer.dataset.id)openP(+drawer.dataset.id)}});
+document.querySelector('.zf').addEventListener('change',e=>{const c=e.target;if(c.dataset.zr){zf.rar=c.checked?[...new Set([...zf.rar,c.dataset.zr])]:zf.rar.filter(r=>r!==c.dataset.zr)}
+  else if(c.id==='zown')zf.own=c.checked;else if(c.id==='zfin')zf.fin=c.checked;else if(c.id==='zmega')zf.mega=c.checked;saveZf();renderZones()});
 
 function dexList(){const q=norm(document.getElementById('q').value.trim()),ft=+document.getElementById('ft').value,fg=+document.getElementById('fg').value,fs=document.getElementById('fs').value,fo=document.getElementById('fo').value;
   let L=P.filter(p=>p.rar===st.rar||fo==='own');
@@ -1110,7 +1138,7 @@ function openP(id){const p=byId.get(id);if(!p)return;const c=T.get(p.slots[0]).c
   const bars=(arr,max,lab,col)=>arr.map((v,i)=>`<div class="row"><span>${lab[i]}</span><div class="bar"><i style="width:${Math.min(100,v/max*100)}%;${col?`--c:${col[i]}`:''}"></i></div><span class="num">${fmt.format(v)}</span></div>`).join('');
   drawer.innerHTML=`<div class="dhead">${gem(p,64)}<div><h2 style="font-size:26px">${esc(p.name)}</h2><div class="chips" style="margin:6px 0 0">${typeChips(p)}</div></div><button class="x" type="button" aria-label="Fermer">×</button></div>
   <div class="kv"><span class="tag">#${String(p.base).padStart(3,'0')}</span><span class="tag">Génération ${p.gen}</span><span class="tag">Gemme ${RAR.find(r=>r[0]===p.rar)[2].toLowerCase()}</span>${p.fin?'<span class="tag">Évolution finale</span>':''}${p.leg?'<span class="tag">Légendaire</span>':''}</div>
-  <button type="button" class="btn" id="own" aria-pressed="${owned.has(p.id)}">${owned.has(p.id)?'✓ Dans mes Pokémon':'+ Ajouter à mes Pokémon'}</button>
+  <div class="drow" style="margin-top:0"><button type="button" class="btn" id="own" aria-pressed="${owned.has(p.id)}">${owned.has(p.id)?'✓ Dans mes Pokémon':'+ Ajouter à mes Pokémon'}</button><button type="button" class="btn" id="hidp" aria-pressed="${zf.hidden.includes(p.id)}">${zf.hidden.includes(p.id)?'↺ Réafficher au Souterrain':'Masquer au Souterrain'}</button></div>
   <h3 style="margin-top:20px">Scores sur 100</h3><div class="rows">${bars(ACT.map(a=>p.score[a[0]]),100,ACT.map(a=>a[1]),['#e0367a','#0f8a6c','#e8772e'])}</div>
   <h3>Rang dans la tier list</h3><div class="kv">${ACT.map(a=>{const t=tierOf(p,a[0]);return `<span class="tag">${a[1]} : ${t.length?t.join(', '):'hors top 4'}</span>`}).join('')}</div>
   <h3>Zones du Souterrain</h3><div class="rows">${bars(p.zones,100,ZONES.map((z,i)=>'Zone '+(i+1)+' · '+z.map(id=>T.get(id).name.slice(0,3)).join('/')),null)}</div>
@@ -1118,7 +1146,8 @@ function openP(id){const p=byId.get(id);if(!p)return;const c=T.get(p.slots[0]).c
   <p class="note">Total des stats : ${p.stats.reduce((a,b)=>a+b,0)}</p>`;
   drawer.classList.add('open');drawer.setAttribute('aria-hidden','false');drawer.querySelector('.x').focus();
   drawer.querySelector('.x').onclick=closeP;
-  document.getElementById('own').onclick=()=>{owned.has(p.id)?owned.delete(p.id):owned.add(p.id);saveOwned();openP(id);renderBoard();renderDex()}}
+  document.getElementById('own').onclick=()=>{owned.has(p.id)?owned.delete(p.id):owned.add(p.id);saveOwned();openP(id);renderBoard();renderZones();renderDex()};
+  document.getElementById('hidp').onclick=()=>{zf.hidden=zf.hidden.includes(p.id)?zf.hidden.filter(i=>i!==p.id):[...zf.hidden,p.id];saveZf();openP(id);renderZones()};drawer.dataset.id=id}
 function closeP(){drawer.classList.remove('open');drawer.setAttribute('aria-hidden','true')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeP()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b&&!drawer.contains(b))openP(+b.dataset.id)});
@@ -1135,7 +1164,7 @@ function parseImport(txt){txt=txt.trim();if(!txt)return null;
 function doImport(replace){const ids=parseImport(paste.value);if(!ids){impmsg.textContent='Rien à importer : colle le texte copié par le favori (il commence par PCATCH:).';return}
   if(replace)owned.clear();ids.forEach(i=>owned.add(i));saveOwned();
   const known=ids.filter(i=>byId.has(i)).length;
-  impmsg.textContent=`${ids.length} Pokémon lus, dont ${known} présents dans la tier list. Ta liste en compte maintenant ${owned.size}.`;renderBoard();renderDex()}
+  renderZones();impmsg.textContent=`${ids.length} Pokémon lus, dont ${known} présents dans la tier list. Ta liste en compte maintenant ${owned.size}.`;renderBoard();renderDex()}
 document.getElementById('bm').href='javascript:'+encodeURIComponent(BM);
 document.getElementById('bm').onclick=e=>{e.preventDefault();impmsg.textContent='Glisse ce bouton dans ta barre de favoris au lieu de cliquer dessus.'};
 document.getElementById('bmcopy').onclick=async()=>{try{await navigator.clipboard.writeText('javascript:'+BM);impmsg.textContent='Code copié : crée un favori et colle-le comme adresse.'}catch(e){paste.value='javascript:'+BM;impmsg.textContent='Copie le code affiché dans la zone de texte, puis vide-la.'}};
@@ -1143,10 +1172,9 @@ document.getElementById('imp').onclick=()=>{impmsg.textContent='';dlg.showModal(
 document.getElementById('dlgx').onclick=()=>dlg.close();
 document.getElementById('doimp').onclick=()=>doImport(true);
 document.getElementById('doadd').onclick=()=>doImport(false);
-document.getElementById('doclr').onclick=()=>{owned.clear();saveOwned();impmsg.textContent='Ta liste est vide.';renderBoard();renderDex()};
+document.getElementById('doclr').onclick=()=>{owned.clear();saveOwned();impmsg.textContent='Ta liste est vide.';renderBoard();renderZones();renderDex()};
 
 function all(){seg(act,ACT,'act',()=>{st.limit=60;all()});seg(rar,RAR.map(r=>[r[0],r[2]]),'rar',()=>{st.limit=60;all()});
-  seg(zmode,[['sel','Rareté choisie'],['all','Toutes les raretés']],'zmode',renderZones);
   writeHash();renderBoard();renderZones();renderDex()}
 document.getElementById('ft').innerHTML='<option value="0">Tous les types</option>'+TYPES.map(t=>`<option value="${t.id}">${t.name}</option>`).join('');
 document.getElementById('fg').innerHTML='<option value="0">Toutes les générations</option>'+[...new Set(P.map(p=>p.gen))].sort().map(g=>`<option value="${g}">Génération ${g}</option>`).join('');
