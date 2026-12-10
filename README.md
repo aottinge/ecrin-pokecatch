@@ -14,3 +14,7 @@ Tier list des gemmes pour le jeu web [PokéCatch Online](https://pokecatch-onlin
 Site statique : tout tient dans `index.html`. Les sprites sont chargés depuis le serveur de PokéCatch.
 
 Projet de fan, non officiel.
+
+## Tous les boss (calcul du jeu)
+
+L'onglet « Équipes anti-boss » couvre les boss Pokébloc (simulation du combat), les légendaires et errants (normal, Élite I à V, Élite ✦ chroma), les méga légendaires, Arceus et les raids. Pour ces combats, le site reproduit le calcul « équipe auto » du jeu (vérifié identique au code du jeu sur 160 cas). Filtre « Rang élite minimum » et prise en compte du niveau et du rang élite des Pokémon importés, aussi dans le Souterrain (calcul exact contre les gardiens, équipes de 3).
