@@ -224,7 +224,9 @@ textarea{width:100%;min-height:90px;font:14px ui-monospace,monospace;border-radi
       <label><input type="checkbox" id="bown"> Seulement mes Pokémon</label>
       <label><input type="checkbox" id="bfin"> Évolutions finales seulement</label>
       <label><input type="checkbox" id="bmega"> Sans formes Méga ni Primo</label></div>
+    <div class="rr" id="btastew"><span class="lab">Goût du jour (affiché dans le jeu, il renforce une stat du boss)</span><select id="btaste" aria-label="Goût du jour"></select></div>
   </div>
+  <div id="bres"></div>
   <div class="sec"><h2>Équipe conseillée</h2><span class="stat" id="bstat"></span></div>
   <div class="team" id="bteam"></div>
   <h3 style="margin:26px 0 10px">Remplaçants</h3>
@@ -1389,6 +1391,307 @@ X|Route Victoire (sommet)|cave|i|60=5,61=13,271=4,419=8,550=5,75=32,93=7,108=7,4
 X|Safari des Amis|prairie||12=1,46=1,47=1e,49:1:1:2,127=1,165:6:1:1,166=1e,214=1,267=1,284=1,313=1,314=1,415=1,416=1e,666=1,215=1,262=1,274=1,302=1,332=1,342=1,359=1,510=1,551=1,552=1e,624=1,629=1,686=1,687=1e,148=1,372=1,444=1,611=1,621=1,705=1,714=1,25=1,101=1,125=1,310=1,404=1,405=1e,417=1,523=1,587=1,596=1,618=1,694=1,702=1,35=1,39=1,175=1,209=1,210=1e,281=1,282=1e,303=1,670=1,682=1,684=1,56=1,57=1e,67=1,236=1,106=1e,286=1,297=1,307=1,447=1,538=1,539=1,619=1,674=1,5=1,38=1,58=1,77=1,126=1,218=1,513=1,636=1,654=1,662=1,668=1,16=1,17=1e,21=1,22=1e,83=1,84=1,163:1:1:6,164=1e,357=1,520=1,527=1,581=1,627=1,701=1,353=1,356=1,426=1,442=1,608=1,623=1,708=1,710=1,2=1,43:1:1:6,44=1,114=1,191=1,511=1,541=1,548=1,556=1,586=1,651=1,673=1,27=1,28=1e,51=1,105=1,194=1,195=1,231=1,232=1e,290=1,291=1e,323=1,328=1,423=1,536=1,660=1,87=1,91=1,131=1,221=1,225=1,361=1,363=1,459=1,614=1,712=1,113=1,132=1,133=1,190=1,206=1,216=1,217=1e,235=1,294=1,352=1,506=1,507=1e,531=1,572=1,14=1,15=1e,89=1,168=1,268=1,269=1e,317=1,336=1,452=1,454=1,544=1,545=1e,569=1,63=1,64=1e,96=1,97=1e,178=1,202=1,203:1:5:1,326=1,517=1,561=1,575=1,578=1,677=1,678=1e,95=1,112=1,213=1,219=1,222=1,247=1,299=1,525=1,557=1,689=1,82=1,205=1,227=1,375=1,437=1,530=1,597=1,600=1,707=1,8=1,61=1,98=1,99=1e,130=1,184=1,224=1,400=1,419=1,515=1,657=1,187:5:0:0,128:0:3:0,228:0:0:4
 X|Grotte Coda|cave|i|28=8,75=27,247=8,305=8,306=3e,632=47
 X|Grotte Coda (fond)|cave|i|28=8,75=27,247=8,305=8,306=3e,632=47`;
+const MVRAW=`double-edge|Damoclès|1|p|120|85.5
+sludge-bomb|Bombe Beurk|4|s|90|90.9
+leaf-storm|Tempête Verte|12|s|130|83.6
+slash|Tranche|1|p|70|94.5
+metal-claw|Griffe Acier|9|p|50|98.2
+overheat|Surchauffe|10|s|130|83.6
+dragon-breath|Draco-Souffle|16|s|60|96.4
+hurricane|Vent Violent|3|s|110|87.3
+skull-bash|Coud’Krâne|1|p|130|83.6
+wave-crash|Aquatacle|11|p|120|85.5
+bite|Morsure|17|p|60|96.4
+flash-cannon|Luminocanon|9|s|80|92.7
+tackle|Charge|1|p|40|100
+bug-bite|Piqûre|7|p|60|96.4
+bug-buzz|Bourdon|7|s|90|90.9
+psybeam|Rafale Psy|14|s|65|95.5
+poison-sting|Dard-Venin|4|p|15|100
+fury-attack|Furie|1|p|46.49999999999999|98.8
+poison-jab|Direct Toxik|4|p|80|92.7
+x-scissor|Plaie Croix|7|p|80|92.7
+outrage|Colère|16|p|120|85.5
+assurance|Assurance|17|p|60|96.4
+sky-attack|Piqué|3|p|140|81.8
+twister|Ouragan|16|s|40|100
+crunch|Mâchouille|17|p|80|92.7
+drill-run|Tunnelier|5|p|80|92.7
+slam|Souplesse|1|p|80|92.7
+gunk-shot|Détricanon|4|p|120|85.5
+mud-bomb|Boue-Bombe|5|s|65|95.5
+double-kick|Double Pied|2|p|60|96.4
+iron-tail|Queue de Fer|9|p|100|89.1
+zap-cannon|Élecanon|13|s|120|85.5
+earthquake|Séisme|5|p|100|89.1
+rollout|Roulade|6|p|30|100
+fury-cutter|Taillade|7|p|40|100
+gyro-ball|Gyroballe|9|p|60|96.4
+crush-claw|Éclate Griffe|1|p|75|93.6
+super-fang|Croc Fatal|1|p|60|96.4
+earth-power|Telluriforce|5|s|90|90.9
+body-slam|Plaquage|1|p|85|91.8
+superpower|Surpuissance|2|p|120|85.5
+horn-attack|Koud’Korne|1|p|65|95.5
+peck|Picpic|3|p|35|100
+thrash|Mania|1|p|120|85.5
+megahorn|Mégacorne|7|p|120|85.5
+wake-up-slap|Réveil Forcé|2|p|70|94.5
+meteor-mash|Poing Météore|9|p|90|90.9
+magical-leaf|Feuille Magik|12|s|60|96.4
+stored-power|Force Ajoutée|14|s|20|100
+moonblast|Pouvoir Lunaire|18|s|95|90
+hex|Châtiment|8|s|65|95.5
+extrasensory|Extrasenseur|14|s|80|92.7
+feint-attack|Feinte|17|p|60|96.4
+play-rough|Câlinerie|18|p|90|90.9
+dazzling-gleam|Éclat Magique|18|s|80|92.7
+swift|Météores|1|s|60|96.4
+brave-bird|Rapace|3|p|120|85.5
+leech-life|Vampirisme|7|p|80|92.7
+astonish|Étonnement|8|p|30|100
+absorb|Vole-Vie|12|s|20|100
+sludge-wave|Cradovague|4|s|95|90
+bullet-seed|Balle Graine|12|p|77.49999999999999|93.2
+lunge|Furie-Bond|7|p|80|92.7
+mega-drain|Méga-Sangsue|12|s|40|100
+zen-headbutt|Psykoud’Boul|14|p|80|92.7
+air-slash|Lame d’Air|3|s|75|93.6
+psychic|Psyko|14|s|90|90.9
+sucker-punch|Coup Bas|17|p|70|94.5
+night-slash|Tranche-Nuit|17|p|70|94.5
+power-gem|Rayon Gemme|6|s|80|92.7
+fury-swipes|Combo-Griffe|1|p|55.8|97.1
+hydro-pump|Hydrocanon|11|s|110|87.3
+close-combat|Close Combat|2|p|120|85.5
+stomping-tantrum|Trépignement|5|p|75|93.6
+u-turn|Demi-Tour|7|p|70|94.5
+rage-fist|Poing de Colère|8|p|50|98.2
+take-down|Bélier|1|p|90|90.9
+reversal|Contre|2|p|40|100
+flare-blitz|Boutefeu|10|p|120|85.5
+liquidation|Aqua-Brèche|11|p|85|91.8
+night-shade|Ombre Nocturne|8|s|60|96.4
+future-sight|Prescience|14|s|120|85.5
+dual-chop|Double Baffe|16|p|80|92.7
+knock-off|Sabotage|17|p|65|95.5
+power-whip|Mégafouet|12|p|120|85.5
+wrap|Ligotage|1|p|15|100
+stone-edge|Lame de Roc|6|p|100|89.1
+steamroller|Bulldoboule|7|p|65|95.5
+heavy-slam|Tacle Lourd|9|p|80|92.7
+bounce|Rebond|3|p|85|91.8
+smart-strike|Estocorne|9|p|70|94.5
+headbutt|Coup d’Boule|1|p|70|94.5
+tri-attack|Triplattaque|1|s|80|92.7
+leaf-blade|Lame Feuille|12|p|90|90.9
+jump-kick|Pied Sauté|2|p|100|89.1
+pursuit|Poursuite|17|p|40|100
+ice-beam|Laser Glace|15|s|90|90.9
+signal-beam|Rayon Signal|7|s|75|93.6
+triple-axel|Triple Axel|15|p|120|85.5
+pound|Écras’Face|1|p|40|100
+fling|Dégommage|17|p|40|100
+icicle-spear|Stalactite|15|p|77.49999999999999|93.2
+spike-cannon|Picanon|1|p|61.99999999999999|96
+blizzard|Blizzard|15|s|110|87.3
+shadow-ball|Ball’Ombre|8|s|80|92.7
+dark-pulse|Vibrobscur|17|s|80|92.7
+mud-shot|Tir de Boue|5|s|55|97.3
+crabhammer|Pince-Masse|11|p|100|89.1
+uproar|Brouhaha|1|s|90|90.9
+bonemerang|Osmerang|5|p|100|89.1
+mega-kick|Ultimawashi|1|p|120|85.5
+high-jump-kick|Pied Voltige|2|p|130|83.6
+blaze-kick|Pied Brûleur|10|p|85|91.8
+mega-punch|Ultimapoing|1|p|80|92.7
+bullet-punch|Pisto-Poing|9|p|40|100
+fire-punch|Poing Feu|10|p|75|93.6
+thunder-punch|Poing Éclair|13|p|75|93.6
+ice-punch|Poing Glace|15|p|75|93.6
+acid|Acide|4|s|40|100
+lick|Léchouille|8|p|30|100
+double-hit|Coup Double|1|p|70|94.5
+hammer-arm|Marto-Poing|2|p|100|89.1
+disarming-voice|Voix Enjôleuse|18|s|40|100
+ancient-power|Pouvoir Antique|6|s|60|96.4
+confusion|Choc Mental|14|s|50|98.2
+dragon-pulse|Draco-Choc|16|s|85|91.8
+dive|Plongée|11|p|80|92.7
+double-slap|Torgnoles|1|p|46.49999999999999|98.8
+vacuum-wave|Onde Vide|2|s|40|100
+dual-wingbeat|Double Volée|3|p|80|92.7
+giga-impact|Giga Impact|1|p|90|90.9
+low-kick|Balayage|2|p|60|96.4
+hyper-beam|Ultralaser|1|s|90|90.9
+clear-smog|Bain de Smog|4|s|50|98.2
+aqua-tail|Hydro-Queue|11|p|90|90.9
+ice-fang|Crocs Givre|15|p|65|95.5
+aurora-beam|Onde Boréale|15|s|65|95.5
+pin-missile|Dard-Nuée|7|p|77.49999999999999|93.2
+smog|Purédpois|4|s|30|100
+iron-head|Tête de Fer|9|p|80|92.7
+fire-fang|Crocs Feu|10|p|65|95.5
+thunder-fang|Crocs Éclair|13|p|65|95.5
+high-horsepower|Cavalerie Lourde|5|p|95|90
+solar-beam|Lance-Soleil|12|s|120|85.5
+fly|Vol|3|p|90|90.9
+aura-sphere|Aurasphère|2|s|80|92.7
+psystrike|Frappe Psy|14|s|130|83.6
+eruption|Éruption|10|s|150|80
+mud-slap|Coud’Boue|5|s|20|100
+mach-punch|Mach Punch|2|p|40|100
+shadow-sneak|Ombre Portée|8|p|40|100
+cross-poison|Poison Croix|4|p|70|94.5
+alluring-voice|Voix Envoûtante|18|s|80|92.7
+head-smash|Fracass’Tête|6|p|150|80
+wood-hammer|Martobois|12|p|120|85.5
+fairy-wind|Vent Féérique|18|s|40|100
+foul-play|Tricherie|17|p|95|90
+payback|Représailles|17|p|50|98.2
+hidden-power|Puissance Cachée|1|s|60|96.4
+dragon-rush|Draco-Charge|16|p|100|89.1
+sky-uppercut|Stratopercut|2|p|85|91.8
+poison-tail|Queue-Poison|4|p|50|98.2
+revenge|Vendetta|2|p|60|96.4
+aerial-ace|Aéropique|3|p|60|96.4
+throat-chop|Exécu-Son|17|p|80|92.7
+present|Cadeau|1|p|40|100
+draco-meteor|Draco-Météore|16|s|130|83.6
+rock-tomb|Tomberoche|6|p|60|96.4
+brick-break|Casse-Brique|2|p|75|93.6
+rapid-spin|Tour Rapide|1|p|50|98.2
+dig|Tunnel|5|p|80|92.7
+covet|Implore|1|p|60|96.4
+extreme-speed|Vitesse Extrême|1|p|80|92.7
+sacred-fire|Feu Sacré|10|p|160|80
+gust|Tornade|3|s|40|100
+aeroblast|Aéroblast|3|s|150|80
+rock-smash|Éclate-Roc|2|p|40|100
+rock-slide|Éboulement|6|p|75|93.6
+air-cutter|Tranch’Air|3|s|60|96.4
+giga-drain|Giga-Sangsue|12|s|75|93.6
+flail|Gigotage|1|p|40|100
+surf|Surf|11|s|90|90.9
+solar-blade|Lame Solaire|12|p|125|84.5
+razor-wind|Coupe-Vent|1|s|80|92.7
+facade|Façade|1|p|70|94.5
+quick-attack|Vive-Attaque|1|p|40|100
+seed-bomb|Canon Graine|12|p|80|92.7
+phantom-force|Hantise|8|p|90|90.9
+boomburst|Bang Sonique|1|s|140|81.8
+smelling-salts|Stimulant|1|p|70|94.5
+headlong-rush|Assaut Frontal|5|p|120|85.5
+bubble-beam|Bulles d’O|11|s|65|95.5
+meteor-beam|Laser Météore|6|s|120|85.5
+poltergeist|Esprit Frappeur|8|p|110|87.3
+vice-grip|Force Poigne|1|p|55|97.3
+thunder|Fatal-Foudre|13|s|110|87.3
+poison-fang|Crochet Venin|4|p|50|98.2
+water-spout|Giclédo|11|s|150|80
+feint|Ruse|1|p|30|100
+brine|Saumure|11|s|65|95.5
+rock-blast|Boule Roc|6|p|77.49999999999999|93.2
+waterfall|Cascade|11|p|80|92.7
+fire-blast|Déflagration|10|s|110|87.3
+strength|Force|1|p|80|92.7
+shadow-claw|Griffe Ombre|8|p|70|94.5
+psycho-cut|Coupe Psycho|14|p|70|94.5
+draining-kiss|Vampibaiser|18|s|50|98.2
+heart-stamp|Crève-Cœur|14|p|60|96.4
+flamethrower|Lance-Flammes|10|s|90|90.9
+psychic-fangs|Psycho-Croc|14|p|85|91.8
+stomp|Écrasement|1|p|65|95.5
+bulldoze|Piétisol|5|p|60|96.4
+mist-ball|Ball’Brume|14|s|130|83.6
+luster-purge|Lumi-Éclat|14|s|130|83.6
+origin-pulse|Onde Originelle|11|s|160|80
+precipice-blades|Lame Pangéenne|5|p|120|85.5
+hyper-voice|Mégaphone|1|s|90|90.9
+dragon-ascent|Draco-Ascension|3|p|120|85.5
+doom-desire|Vœu Destructeur|9|s|140|81.8
+psycho-boost|Psycho-Boost|14|s|140|81.8
+power-up-punch|Poing Boost|2|p|40|100
+acrobatics|Acrobatie|3|p|55|97.3
+drill-peck|Bec Vrille|3|p|80|92.7
+wild-charge|Éclair Fou|13|p|90|90.9
+supercell-slam|Volt Assaut|13|p|100|89.1
+hyper-fang|Croc de Mort|1|p|80|92.7
+constrict|Constriction|1|p|10|100
+chatter|Babil|3|s|65|95.5
+focus-blast|Exploforce|2|s|120|85.5
+bone-rush|Charge Os|5|p|77.49999999999999|93.2
+bind|Étreinte|1|p|15|100
+body-press|Big Splash|2|p|80|92.7
+roar-of-time|Hurle-Temps|16|s|140|81.8
+spacial-rend|Spatio-Rift|16|s|140|81.8
+magma-storm|Vortex Magma|10|s|140|81.8
+crush-grip|Presse|1|p|100|89.1
+shadow-force|Revenant|8|p|120|85.5
+ominous-wind|Vent Mauvais|8|s|60|96.4
+judgment|Jugement|1|s|100|89.1
+seismic-toss|Frappe Atlas|2|p|60|96.4
+v-create|Coup Victoire|10|p|180|80
+retaliate|Vengeance|1|p|70|94.5
+secret-power|Force Cachée|1|p|70|94.5
+flame-charge|Nitrocharge|10|p|50|98.2
+drain-punch|Vampi-Poing|2|p|75|93.6
+rock-wrecker|Roc-Boulet|6|p|100|89.1
+rock-climb|Escalade|1|p|90|90.9
+dragon-claw|Draco-Griffe|16|p|80|92.7
+night-daze|Explonuit|17|s|85|91.8
+mirror-shot|Miroi-Tir|9|s|65|95.5
+petal-blizzard|Tempête Florale|12|p|90|90.9
+acid-spray|Bombe Acide|4|s|40|100
+gear-grind|Lancécrou|9|p|100|89.1
+spark|Étincelle|13|p|65|95.5
+icicle-crash|Chute Glace|15|p|85|91.8
+muddy-water|Ocroupi|11|s|90|90.9
+head-charge|Peignée|1|p|120|85.5
+sacred-sword|Lame Sainte|2|p|130|83.6
+blue-flare|Flamme Bleue|10|s|140|81.8
+bolt-strike|Charge Foudre|13|p|130|83.6
+secret-sword|Lame Ointe|2|s|130|83.6
+techno-blast|Techno-Buster|1|s|120|85.5
+scratch|Griffe|1|p|40|100
+round|Chant Canon|1|s|60|96.4
+smack-down|Anti-Air|6|p|50|98.2
+steel-wing|Ailes d’Acier|9|p|70|94.5
+struggle-bug|Survinsecte|7|s|50|98.2
+petal-dance|Danse Fleurs|12|s|120|85.5
+echoed-voice|Écho|1|s|40|100
+energy-ball|Éco-Sphère|12|s|90|90.9
+pluck|Picore|3|p|60|96.4
+cross-chop|Coup Croix|2|p|100|89.1
+ice-spinner|Cryo-Pirouette|15|p|80|92.7
+horn-leech|Encornebois|12|p|75|93.6
+steam-eruption|Jet de Vapeur|11|s|110|87.3
+judgment-fire|Jugement|10|s|100|89.1
+judgment-water|Jugement|11|s|100|89.1
+judgment-grass|Jugement|12|s|100|89.1
+judgment-electric|Jugement|13|s|100|89.1
+judgment-ice|Jugement|15|s|100|89.1
+judgment-fighting|Jugement|2|s|100|89.1
+judgment-poison|Jugement|4|s|100|89.1
+judgment-ground|Jugement|5|s|100|89.1
+judgment-flying|Jugement|3|s|100|89.1
+judgment-bug|Jugement|7|s|100|89.1
+judgment-rock|Jugement|6|s|100|89.1
+judgment-ghost|Jugement|8|s|100|89.1
+judgment-dragon|Jugement|16|s|100|89.1
+judgment-dark|Jugement|17|s|100|89.1
+judgment-steel|Jugement|9|s|100|89.1
+fusion-bolt|Éclair Croix|13|p|100|89.1
+freeze-shock|Éclair Gelé|15|p|140|81.8
+fusion-flare|Flamme Croix|10|s|100|89.1
+ice-burn|Feu Glacé|15|s|140|81.8
+techno-blast-water|Techno-Buster|11|s|120|85.5
+techno-blast-fire|Techno-Buster|10|s|120|85.5
+techno-blast-ice|Techno-Buster|15|s|120|85.5
+ice-shard|Éclats Glace|15|p|40|100
+thunderbolt|Tonnerre|13|s|90|90.9
+heat-wave|Canicule|10|s|95|90`;
+const LRN=`1:1.0.2 2:1.0.2 3:1.0.2 4:6.4.3.5 5:6.4.3.5 6:6.4.3.7.5 7:10.9.8 8:10.8.9 9:10.11.8.9 10:12.13 11:12.13 12:12.15.14.7 13:16.13 14:16.13 15:17.21.19.18.20 16:23.0.22 17:23.0.22 18:23.0.22 19:24.8 20:24.8 21:21.0.22 22:21.25.0.22 23:10.26.28.27 24:24.26.28.27 25:29.26.30.31 26:29.26.30.31 27:16.33.34.3.35.32 28:16.33.34.36.35.32 29:29.37.18.24.38 30:37.29.18.24.38 31:39.18.24.32.40 32:42.29.41.18.38 33:42.29.41.18.38 34:42.29.18.32.44.43 35:48.47.45.39.46.49 36:48.47.45.39.46.49 37:12.52.50.51.5 38:12.52.50.51.5 39:33.45.35.53.8 40:33.45.54.35.8 41:59.58.55.10.1.57.56 42:59.58.55.24.1.57.56 43:49.1.2 44:49.1.2 45:49.60.2 46:57.3.61 47:57.3.61 48:12.63.62.64.1 49:12.63.14.65.60.66 50:58.67.3.32 51:58.67.3.32 52:53.68.8 53:69.68.53.8 54:70.15.71 55:70.64.71 56:21.74.73.72.20.8 57:21.74.75.73.72.20.8 58:24.76.53.77.20.5 59:24.76.53.77.20.78 60:45.38.71.0 61:45.38.79.0 62:38.79.40.0 63:66 64:80.81 65:80.81 66:83.82.40.0 67:83.82.0.40 68:83.82.0.40 69:83.60.26.84 70:83.60.26.2 71:83.60.26.2 72:85.50.60.71 73:85.50.71.27 74:32.86.0 75:32.86.0 76:87.88.32.86.0 77:29.76.89.78 78:29.90.76.89.78 79:91.64.79 80:91.71.81 81:11.55.31 82:11.92.31 83:18.34.68.93.8.22 84:95.62.94.8.22 85:95.62.94.8.22 86:96.71.0 87:97.71.98.0 88:99.28.100.27 89:99.28.100.27 90:12.101.79 91:102.103.71 92:105.104.60 93:105.60.104 94:105.60.104 95:6.32.30.86.0 96:91.45.81 97:91.45.81 98:4.106.26.107 99:4.106.26.107 100:33.55.35.31 101:33.55.35.31 102:108.66.2 103:108.81.2 104:100.109.43 105:100.109.43 106:67.112.110.111 107:95.114.115.117.116.113.72 108:119.33.118.83.84.8 109:12.21.35.27 110:120.21.35.27 111:76.32.86.44 112:76.121.32.86.44 113:122.100.108 114:124.123.83.26.2 115:24.77.20.8 116:125.71 117:125.71 118:42.41.126.44 119:42.41.126.44 120:55.35.69.66.71 121:55.35.69.66.71 122:127.47.67.54.81 123:128.120.62.129.68 124:119.45.103.43.81 125:131.130.31 126:133.52.131.132.5 127:19.43.40 128:21.64.43.20 129:12.71 130:135.24.134.89.20.43 131:39.125.71.103 132: 133:29.10.8 134:29.10.136.71.8 135:29.10.137.8.31 136:29.138.10.78.8 137:15.97.132.31 138:10.106.123.41.71 139:106.24.123.41.71 140:106.63.3.57.79.86 141:3.106.63.57.79.86.68 142:141.135.140.24.139.76.86.22 143:119.24.88.33.142.0.40 144:123.103.22 145:123.7.31 146:123.7.143.5 147:26.134.20 148:26.134.20 149:26.134.144.20 150:55.123.145.146 151:123.113.81.145 152:39.2 153:39.2 154:39.2 155:33.0.147 156:33.0.147 157:33.0.147 158:148.135.24.134.43.40 159:148.135.24.134.43.40 160:148.135.24.134.43.40 161:67.77.0 162:67.77.0 163:51.108.49.7 164:51.108.49.7 165:55.149.14.65 166:149.14.65.0 167:59.150.70.67.57.66.18 168:59.150.70.67.57.66.18 169:59.58.55.24.151.57.56 170:97.76.71.31 171:97.76.71.31 172:31 173:99.47.54 174:54.108 175:123.54.0 176:123.54.144.0 177:80.65.81 178:80.65.81 179:76.69.97.54.31 180:76.69.97.54.31 181:76.69.97.54.125.31 182:49.1.2 183:33.89.53.71.0.40 184:33.89.152.71.0.40 185:67.121.154.0.153 186:45.89.38.71.0 187:12.155.74.89.2 188:12.155.74.89.2 189:12.155.74.89.2 190:58.100.0 191:0.2 192:0.2 193:108.95.123.65.14 194:26.134.32 195:26.134.32 196:29.55.10.81 197:29.156.8 198:80.156.56 199:91.71.81 200:15.157.104.69 201:158 202:66 203:58.24.0.81 204:33.62.157.35.0 205:33.62.88.157.0.31 206:95.123.25.65.159.0 207:83.161.3.129.19.160.107.32 208:6.24.32.30.86.0 209:141.135.140.119.53.76.24 210:141.135.140.119.76.53.24.20 211:33.162.137.134.76.27 212:128.120.62.129.139.68 213:85.13.86 214:61.163.164.43.44.72 215:4.156.3.98 216:119.52.53.43 217:119.52.53.142.121.43 218:133.123.39.38.5 219:133.69.39.38.5 220:101.76.32 221:101.32.43 222:102.38.86.71 223:15.61.97.96.132.71 224:15.97.61.96.132.71 225:165.103.56 226:61.15.76.71.7 227:3.139.68.56 228:138.105.5 229:138.105.5 230:9.166 231:33.32.0 232:83.167.32.0 233:15.97.132.31 234:58.64.62.94.0 235:39 236:12.168 237:35.169.67.170.72 238:119.171.66.103 239:55.131.31 240:133.52.131.78 241:33.64.35.53.45.142.110 242:122.100.108 243:172.24.51.31 244:172.24.51.173 245:174.172.24.51.71.103 246:24.32.86.43 247:24.32.86.43 248:156.32.86.43 249:123.55.159.175.71.81 250:123.55.173.81.22 251:123.81.2 252:21.26.2 253:21.26.19.2 254:21.26.82.19.2 255:3.89.77.5 256:3.89.72.5 257:3.78.56.72 258:176.148.177.76.79 259:176.177.76.79.32 260:177.76.79.121.32 261:148.76.53.156 262:148.156.76.53 263:137.100.0 264:137.100.0 265:12.16.13 266:12.16.13 267:12.16.178.179.14 268:12.16.13 269:12.174.15.14.1 270:58.180.64.181.143 271:58.108.83.64.71.143 272:58.108.83.64.71.2 273:58.33.91.67.2 274:58.33.91.51.156.182 275:58.33.183.51.156.7.182 276:184.77.56 277:184.77.56 278:185.95.7.71 279:185.157.7.71 280:47.54.81 281:47.54.81 282:47.49.81 283:185.14.71 284:185.179.14.7.71 285:91.143 286:91.186.72 287:164.53.76 288:164.53.77.0 289:164.53.121.110 290:57.59.4.70.170 291:57.163.59.4.170.3 292:57.59.4.70.170.187 293:58.110 294:58.10.110 295:58.24.188 296:83.189.88.72 297:83.189.88.72.190 298:191.89.152.76 299:12.38.31.192 300:52.45.53.0 301:52.45.53.0 302:70.69.64.156.193 303:58.194.24.139.53 304:148.177.30.0 305:148.30.86.0 306:148.30.86.0 307:158.66.111 308:158.66.111 309:12.10.195 310:12.10.195 311:55.195 312:55.195 313:64.62.53.0 314:64.14.53.171 315:1.2 316:99.27 317:39.27 318:196.135.24.79.76 319:196.135.24.79.8 320:58.33.88.89.39.197 321:58.33.88.89.39.197 322:32.0.5 323:177.32.0.147 324:133.39.147 325:69.157.89.81 326:69.157.89.81 327:15.67.0 328:58.177.24.132.32.40 329:58.177.14.24.32.188.20.40 330:58.177.14.24.32.188.20.40 331:18.67.137.2 332:18.137.156.2 333:58.76.125.49.56 334:58.76.49.166.22 335:95.4.163.19.72.0 336:119.198.24.27 337:12.69.49.81 338:12.64.86.78.143 339:32.71.81 340:32.71.81.43 341:120.24.107 342:120.24.107 343:169.167.66.32 344:167.132.32.81 345:85.58.118.123.199.143 346:85.58.118.199.86.143 347:4.199.36.200.19 348:4.199.36.19.86 349:12.201 350:122.23.12.71 351:91.71.103.202.7 352:15.123.203.204.156 353:67.193 354:67.193 355:157.193.81 356:157.193.81 357:39.7.20.2 358:58.108.81 359:3.205.156 360:124 361:58.91.24.103 362:58.91.24.103 363:33.39.181.103 364:33.39.181.103 365:33.39.103.71 366:181 367:135.24.71 368:206.66.71 369:134.0.153 370:207.206.76.71 371:24.64.208.20.0 372:24.64.208.20.0 373:24.64.144.208.20.0 374:76.64.139 375:95.76.46.81 376:95.76.209.46.121 377:211.210.86.31.40 378:211.123.103.132.40.31 379:211.123.11.132.40.31 380:212.166 381:213.166 382:123.96.214.0 383:123.3.121.143.215.147 384:123.24.216.217.166 385:81.0.218 386:80.83.132.219 387:12.186.24 388:12.186.24 389:12.24.2.190 390:220.184.221.5 391:184.221.72.5 392:74.184.221.72.5 393:17.222.71 394:4.17.222.71 395:17.11.222.71 396:56.0 397:56.0 398:72.56.0 399:33.24.76.40 400:33.24.201.76.40 401:12.62 402:59.57.3.68 403:12.24.223 404:12.24.223 405:12.24.224 406:1.2 407:1.2 408:176.76.21.64.153 409:176.76.21.64.153 410:76.30.86 411:76.30.192 412:13.158 413:158.66.14.2 414:158.65.66.14 415:174.14 416:16.95.3.14.69.7 417:225.195 418:10.183.9 419:24.120.9 420:76.143 421:76.143 422:123.39.38.71 423:123.39.38.71 424:58.100.0 425:226.157.104.144 426:226.157.104.144 427:89.94.110 428:89.110.111 429:15.104.157.69 430:80.156.56 431:163.184.67.53 432:163.67.39.53 433:58.108.81 434:3.156.27 435:3.208.156.27 436:12.52.11.81 437:12.52.139.81 438:67.131.86.0 439:127.67.54.81 440:122.108 441:227.216 442:156.193 443:10.76.32.20 444:10.32.76.20 445:24.32.76.20 446:119.10.33.110 447:185.4.72 448:229.125.172.30.228 449:24.32.0 450:24.32.0 451:18.19.24 452:164.18.19 453:58.67.28.228.27 454:58.67.28.72.27 455:230.24.84 456:99.74.89.71 457:99.74.89.71 458:65.76.71 459:103.2 460:103.2 461:4.156.3.98 462:11.92.31 463:119.33.118.83.35.84.8 464:76.121.32.86.44 465:124.123.83.26.2 466:131.130.224 467:52.133.131.132.5 468:123.54.65.0 469:108.95.65.123.14 470:29.10.182.8 471:29.55.10.103 472:161.68.3.129.19.160.107.32 473:101.32.43 474:15.97.108.31 475:47.54.163.3.64.72 476:92.11.38.231.31.192 477:157.193.81 478:91.206.45.24.193.98 479:104.108.195 480:55.81 481:55.81 482:108.81 483:3.11.145.69.38.232 484:3.145.69.38.233.71 485:11.24.38.234.86 486:115.117.116.83.64.88.235.40 487:123.3.145.38.236.166 488:136.3.49.81 489:71 490:71 491:237.185.105 492:53.2 493:239.38.81.238 494:77.0.81.240 495:26.2 496:26.2 497:26.2 498:138.76.21.153.78 499:138.76.21.153.78.72 500:138.76.21.153.78.72 501:34.163.162.241.71 502:34.162.163.241.71 503:34.162.163.241.71 504:24.225 505:24.203 506:53.24.76.77 507:53.24.76.77 508:53.24.76.77 509:3.53.156 510:3.156.53 511:119.70.221.24.143 512:119.70.221.24.143 513:119.70.221.24.5 514:119.70.221.24.5 515:119.70.221.24.181 516:119.70.221.24.181 517:49.81 518:49.81 519:242.22 520:242.22 521:242.22 522:243.95.224.43 523:243.95.224.43 524:148.91.86 525:148.91.86 526:148.91.86 527:21.65.81 528:21.65.81 529:4.36.177.32 530:36.177.139.32 531:122.64.0 532:26.86.40 533:26.86.40 534:26.86.40 535:118.106.108.71 536:118.108.38.71 537:118.108.244.32.71 538:39.40 539:241.72 540:12.62.143 541:12.62.143 542:3.62.93 543:33.95.137.18.0 544:33.95.137.18.0 545:33.95.18.0.44 546:54.143 547:49.7.143 548:2 549:2 550:24.9.43.153 551:156.32.43 552:156.32.43 553:156.32.43.20 554:33.10.78.43.40 555:33.10.78.43.40 556:42.67.137.2 557:52.3.19.245 558:52.3.19.245 559:246.156.111.153 560:246.156.111.153 561:65.81 562:104.105 563:104.105 564:24.134.86 565:24.134.86 566:74.24.247.89.86.43 567:74.24.247.144.86.43 568:76.27 569:76.27 570:70.248 571:70.248 572:45.76 573:45.0 574:127.52.81 575:127.52.81 576:127.52.81 577:33.158.81 578:33.158.81 579:33.158.121.81 580:181.56 581:71.56 582:58.249.108.103 583:58.249.108.103 584:58.249.108.103 585:52.64.186.94.0 586:52.64.250.94.0 587:185.95.65.195 588:42.251.0.44 589:42.251.77.139.0.44 590:58.52.1.2 591:58.52.1.2 592:59.16.104.197 593:59.16.104.197 594:127.45.79 595:59.67.3.14.195 596:59.67.3.14.195 597:12.33.137.139.186.157 598:12.33.137.139.157.84 599:132.252.31 600:132.252.31 601:132.252.31 602:12.253 603:118.24.31.43 604:118.24.31.43 605:158.66 606:158.81 607:138.104.5 608:138.104.5 609:138.104.5 610:24.130.20 611:24.130.20 612:24.130.20 613:199.103.43 614:199.254.43.40 615:123.3.68.103.143 616:118.179.39.14 617:118.55.179.14 618:12.162.67.89.255.38.195 619:70.74.89.111 620:70.74.89.111 621:24.139.246.20.40 622:33.113.88.121.32.193 623:33.113.88.121.32.193 624:34.3.156.139 625:34.3.156.139 626:162.164.256.44 627:43.56 628:40.43.56 629:17.156.56 630:17.156.229.56 631:119.13.3.5 632:194.170.19.24.139 633:24.39.20 634:24.39.20 635:105.216.166 636:59.62.0.78 637:59.14.7.0.5 638:11.76.257 639:76.257.86 640:76.257.2 641:58.51.121.105.7.43 642:58.144.121.105.195.43 643:123.24.51.216.166.258 644:123.3.24.64.20.259 645:51.144.86.121.32.20 646:123.216.103.166 647:260.76.71 648:221.74.66.216.72 649:243.11.14.31.261 650:33.10.137.76.106.154 651:33.10.137.76.106.154 652:33.10.137.76.106.154.72 653:262.66.5 654:262.66.5 655:262.81.5 656:119.263.100.264.89.71 657:119.263.100.264.89.71 658:150.263.105.264.89.51.71 659:29.89.76.32 660:89.32.121.110 661:243.265.0.56 662:265.78.0.56 663:265.56.78.0 664:12.13 665:12.266 666:12.15.206.14.7 667:24.216.5 668:24.216.5 669:12.49.267 670:12.49.267 671:12.49.267 672:211.0.2 673:163.32.0.2 674:24.39.40 675:114.39.156.40 676:76.67 677:122.171.66 678:122.171.67.66 679:34.163.3.68.204.139.257 680:34.163.3.68.204.139.257 681:34.163.3.68.104.11.257 682:268.66.49 683:268.66.49 684:263.269.54 685:263.269.53 686:270.3.156.40.81 687:270.3.156.40.81 688:148.34.3.68.79.271.86 689:148.34.68.79.271.86.8 690:12.52.125.71.27 691:12.52.60.71.166 692:194.264.145.89.71 693:194.264.145.89.105.125.71 694:211.183.195 695:211.216.195 696:24.32.86.43.20 697:24.32.43.20.153 698:132.86.103 699:103.86.132 700:29.10.49.8 701:12.100.111.22 702:54.37.195 703:12.49.192 704:59.39.255.166 705:59.251.39.255.166 706:251.39.255.84.166 707:58.12.11.53.156 708:12.52.193.154 709:12.52.193.154 710:186.104 711:187.84 712:272.24.0 713:24.254.8 714:59.57.10.183.7.166 715:59.57.10.7.166.188 716:136.68.273.76.49.44.72.20 717:66.187.156.159.132.228.22 718:24.32.172.20 719:12.49.192 720:104.81 721:76.274.5 20101:158 20102:158 20103:158 20104:158 20105:158 20106:158 20107:158 20108:158 20109:158 20110:158 20111:158 20112:158 20113:158 20114:158 20115:158 20116:158 20117:158 20118:158 20119:158 20120:158 20121:158 20122:158 20123:158 20124:158 20125:158 20126:158 20127:158 90025:29.26.30.195 90225:29.26.30.195 35101:91.71.103.202.7 35102:91.71.103.202.7 35103:91.71.103.202.7 38601:80.83.132.219 38602:80.83.132.219 38603:80.83.132.219 41201:13.158 41202:13.158 41301:158.66.14.2 41302:158.66.14.2 42201:123.39.38.71 42301:123.39.38.71 47901:104.108.195.5 47902:104.108.195.71 47903:104.108.195.103 47904:104.65.108.195 47905:104.108.195.2 48701:123.3.145.38.236.166 49201:53.65.2 49301:239.38.216.81.275 49302:239.38.216.81.276 49303:239.38.216.81.277 49304:239.38.216.81.278 49305:239.38.216.81.279 49306:38.216.81.280 49307:239.38.216.81.281 49308:239.216.81.282 49309:239.38.216.81.283 49310:239.38.216.81 49311:239.38.216.81.284 49312:239.38.216.81.285 49313:239.38.216.81.286 49314:239.38.216.81.287 49315:239.38.216.81.288 49316:239.38.216.81.289 64601:123.3.290.20.291 64602:123.216.292.166.293 64101:58.51.121.105.7.43 64201:58.144.108.121.105.195 64501:51.144.86.121.32.20 64801:221.74.66.216.72 58501:52.64.186.94.0 58601:52.64.250.94.0 58502:52.64.186.94.0 58602:52.64.250.94.0 58503:52.64.186.94.0 58603:52.64.250.94.0 64901:243.11.14.132.31.294 64902:243.11.14.132.31 64903:11.14.132.31.295 64904:243.11.14.132.31.296 72001:187.105.81 52101:22 59201:59.16.104.197 59301:59.16.104.197 66801:24.216.5 67801:122.171.67.66 66901:12.49.267 67001:12.49.267 67101:12.49.267 66902:12.49.267 67002:12.49.267 67102:12.49.267 66903:12.49.267 67003:12.49.267 67103:12.49.267 66904:12.49.267 67004:12.49.267 67104:12.49.267 71001:186.104 71101:187.84 71002:186.104 71102:187.84 71003:186.104 71103:187.84 66601:15.206.14.7 66602:15.206.14.7 66603:15.206.14.7 66604:15.206.14.7 66605:15.206.14.7 66606:15.206.14.7 66607:15.206.14.7 66608:15.206.14.7 66609:15.206.14.7 66610:15.206.14.7 66611:15.206.14.7 66612:15.206.14.7 66613:15.206.14.7 66614:15.206.14.7 66615:15.206.14.7 66616:15.206.14.7 66617:15.206.14.7 66618:15.206.14.7 66619:15.206.14.7 67601:76.67 67602:76.67 67603:76.67 67604:76.67 67605:76.67 67606:76.67 67607:76.67 67608:76.67 67609:76.67 17201:31 42101:76.143 55001:24.9.43.153 55501:108.66.202.228 68101:34.163.3.68.104.11.257 70031:1.0.2 70061:4.3.7.20.5 70062:6.4.3.7.5 70091:11.10.71.8 70151:17.21.19.18.20 70181:23.183.7 70651:80.81 70801:91.71.81 70941:105.60.104 71151:24.77.20.8 71271:19.43.40.56 71301:135.24.134.89.20.43 71421:141.135.140.24.139.76.86.22 71501:55.123.146.72 71502:55.123.145.146 71811:76.69.97.54.125.31 72081:6.24.32.30.86.0 72121:128.120.62.129.139.68 72141:61.163.164.43.44.72 72291:138.105.5 72481:156.32.86.43 72541:21.26.19.2.166 72571:3.78.56.72 72601:177.76.79.121.32 72821:47.49.81 73021:70.69.64.156.193 73031:58.194.24.139.53 73061:148.30.86.0 73081:158.64.111 73101:12.10.195 73191:196.135.24.79.8 73231:177.38.0.147 73341:58.76.49.166.22 73541:67.193 73591:3.156.81 73621:58.91.24.103 73731:144.24.64.208.20.0 73761:95.76.209.46.121 73801:212.166 73811:213.166 73821:123.96.214.0 73831:123.3.121.143.215.147 73841:123.24.216.217.166 74281:89.110.111 74451:24.32.76.20 74481:229.125.172.30.72 74601:103.2 74751:34.47.163.3.54.64.72 75311:64.216.49 77191:12.49.192`;
 const TYPES=[[4,'poison','Poison','#da91ce'],[13,'electric','Électrik','#ffe27c'],[7,'bug','Insecte','#ccd983'],[18,'fairy','Fée','#f5add7'],[9,'steel','Acier','#bbcadc'],[14,'psychic','Psy','#ff93bb'],[8,'ghost','Spectre','#b49be9'],[11,'water','Eau','#8bc6ff'],[5,'ground','Sol','#eac392'],[17,'dark','Ténèbres','#b3a3b0'],[2,'fighting','Combat','#f3a28c'],[3,'flying','Vol','#c2c7ff'],[12,'grass','Plante','#a8de92'],[16,'dragon','Dragon','#b4a0ff'],[10,'fire','Feu','#ffb283'],[15,'ice','Glace','#a7ebef'],[1,'normal','Normal','#ded0c7'],[6,'rock','Roche','#dcc48a']].map(([id,key,name,color])=>({id,key,name,color}));
 const T=new Map(TYPES.map(t=>[t.id,t]));
 const RAR=[['c','common','Commune'],['u','uncommon','Peu commune'],['r','rare','Rare'],['m','mega','Méga'],['l','legendary','Légendaire']];
@@ -1414,6 +1717,8 @@ let owned=new Set();try{owned=new Set(JSON.parse(localStorage.getItem('ecrin-own
 const saveOwned=()=>{try{localStorage.setItem('ecrin-owned',JSON.stringify([...owned]))}catch(e){}};
 let dexc=new Set();try{dexc=new Set(JSON.parse(localStorage.getItem('ecrin-dex')||'[]'))}catch(e){}
 const saveDex=()=>{try{localStorage.setItem('ecrin-dex',JSON.stringify([...dexc]))}catch(e){}};
+let monsx={};try{monsx=JSON.parse(localStorage.getItem('ecrin-mons')||'{}')}catch(e){}
+const saveMons=()=>{try{localStorage.setItem('ecrin-mons',JSON.stringify(monsx))}catch(e){}};
 function readHash(){const h=location.hash.slice(1).split('-');if(h[0]==='capture'||h[0]==='boss'){st.view=h[0];if(h[0]==='boss'&&byId.has(+h[1]))st.boss=+h[1];return}st.view='tier';if(ACT.some(a=>a[0]===h[0]))st.act=h[0];if(RAR.some(r=>r[1]===h[1]))st.rar=RAR.find(r=>r[1]===h[1])[0]}
 function writeHash(){const h=st.view==='capture'?'capture':st.view==='boss'?'boss-'+st.boss:st.act+'-'+RAR.find(r=>r[0]===st.rar)[1];if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h)}
 
@@ -1583,12 +1888,74 @@ const MV={'body-slam':['Plaquage',1],crunch:['Mâchouille',17],earthquake:['Séi
  'leaf-blade':['Lame-Feuille',12],'stone-edge':['Lame de Roc',6],'head-smash':['Fracass\'Tête',6],'iron-tail':['Queue de Fer',9],'wild-charge':['Éclair Fou',13],thunderbolt:['Tonnerre',13],
  'icicle-crash':['Chute Glace',15],'ice-shard':['Éclats Glace',15],'brick-break':['Casse-Brique',2],megahorn:['Mégacorne',7],hurricane:['Vent Violent',3],'air-slash':['Lame d\'Air',3]};
 const BOSSES={143:['body-slam','crunch','earthquake'],217:['body-slam','crunch','close-combat'],463:['body-slam','power-whip','earthquake'],631:['fire-blast','heat-wave','crunch'],317:['sludge-bomb','gunk-shot','earthquake'],89:['gunk-shot','sludge-bomb','fire-blast'],518:['psychic','zen-headbutt','hyper-voice'],321:['hydro-pump','water-spout','earthquake'],71:['power-whip','leaf-blade','sludge-bomb'],450:['earthquake','stone-edge','crunch'],306:['head-smash','iron-tail','earthquake'],604:['wild-charge','thunderbolt','crunch'],473:['icicle-crash','earthquake','ice-shard'],297:['close-combat','brick-break','stone-edge'],214:['megahorn','close-combat','stone-edge'],279:['hurricane','hydro-pump','air-slash']};
-let bf={rar:['c','u','r','m','l'],own:null,fin:true,mega:false};try{Object.assign(bf,JSON.parse(localStorage.getItem('ecrin-bf')||'{}'))}catch(e){}
+/* ---------- Simulation du combat Pokébloc (mêmes règles que le jeu) ---------- */
+const MOVES=MVRAW.trim().split('\n').map(l=>{const [key,name,t,c,pw,acc]=l.split('|');return{key,name,type:+t,cat:c==='p'?'atk':'spa',power:+pw,acc:+acc}});
+const MBY=new Map(MOVES.map(m=>[m.key,m]));
+const LEARN=new Map(LRN.trim().split(' ').map(x=>{const [id,l]=x.split(':');return[+id,l?l.split('.').map(i=>MOVES[+i]):[]]}));
+const BB={RIPOSTE:150,HIT:1.1,SPECIAL:12,SPECIAL_X:3,BOSS_S:5,SPREAD_X:.5,LIKE:.2,BST:560,HP_K:200,
+  STEPS:[{lv:50},{lv:70,g:1},{lv:85,g:2},{lv:100,g:2},{lv:100,r:1,g:3},{lv:100,r:2,g:3},{lv:100,r:3,g:4},{lv:100,r:4,g:5},{lv:100,r:5,rb:3},{lv:100,r:6,g:2},{lv:100,r:7,g:2},{lv:100,r:8,g:2},{lv:100,r:9,g:2},{lv:100,r:10,g:2}],
+  MULTI:[{lv:50},{lv:70,g:2},{lv:78,rb:1,hp:.3},{lv:85,g:3},{lv:92,rb:1,hp:.3},{lv:100,g:3},{lv:100,r:1,g:4},{lv:100,r:1.5,rb:1,hp:.3},{lv:100,r:2,g:4},{lv:100,r:2.5,rb:1,hp:.3},{lv:100,r:3,g:5},{lv:100,r:4,g:5},{lv:100,r:5,rb:1},{lv:100,r:6,g:2},{lv:100,r:7,g:2},{lv:100,r:8,g:2},{lv:100,r:9,g:2},{lv:100,r:10,g:2}],
+  SPREAD:['earthquake','heat-wave','hyper-voice','water-spout']};
+const SK=['hp','atk','def','spa','spd','spe'];
+const TASTE=[['atk','Attaque'],['def','Défense'],['spa','Atq. Spé.'],['spd','Déf. Spé.'],['spe','Vitesse'],['all','Week-end (tous)']];
+const hash32=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const rng=seed=>{let x=seed%2147483647||1;return()=>(x=x*16807%2147483647)/2147483647};
+const baseOf=p=>Object.fromEntries(SK.map((k,i)=>[k,p.stats[i]]));
+const typeEff=(t,defs)=>defs.reduce((m,d)=>m*((CH[t]||{})[d]??1),1);
+const dmgF=(L,pw,a,d)=>Math.floor(Math.floor(Math.floor(2*L/5+2)*pw*a/Math.max(1,d))/50)+2;
+const roman=r=>['I','II','III','IV','V','VI','VII','VIII','IX','X'][Math.floor(r)-1]+(r%1?'+':'');
+const stepName=s=>s.r?'Rang '+roman(s.r):'Nv. '+s.lv;
+function monOf(p,o={}){const L=Math.min(100,o.level||100),k=(1+(o.shiny?.1:0))*1.15**(o.rank||0),b=baseOf(p);
+  const st={};for(const s of SK.slice(1))st[s]=Math.floor((Math.floor(2*b[s]*L/100)+5)*k);
+  const hp=Math.floor((Math.floor(2*b.hp*L/100)+L+10)*k);return{p,L,st,hp:Math.floor(hp*Math.min(2.5,1+1.5*L/100)*1.1)}}
+function bestMove(p,defs){let best=null,bv=-1,main=null,mv=-1;const b=baseOf(p);
+  for(const m of LEARN.get(p.id)||[]){const s=m.power*m.acc/100*(p.slots.includes(m.type)?1.5:1)*b[m.cat];if(s>mv){mv=s;main=m}const v=s*typeEff(m.type,defs);if(v>bv){bv=v;best=m}}
+  return bv>0?best:main||{key:'transform',name:'Morphing',type:1,cat:'atk',power:0,acc:100}}
+function bossAt(boss,i,taste){const steps=taste==='all'?BB.MULTI:BB.STEPS,d=steps[i],b=baseOf(boss),tot=boss.stats.reduce((x,y)=>x+y,0),ae=BB.BST/tot,L=d.lv,k=1.15**(d.r||0);
+  const st={};for(const s of SK.slice(1))st[s]=Math.floor((Math.floor(2*b[s]*ae*L/100)+5)*k*(s===taste?1+BB.LIKE:1));
+  return{level:L,st,hp:Math.round(Math.floor((Math.floor(2*b.hp*ae*L/100)+L+10)*k)*BB.HP_K*(d.hp??1))}}
+function simBloc(team,boss,taste,seed){const R=rng(seed),steps=taste==='all'?BB.MULTI:BB.STEPS,n=team.length,moves=BOSSES[boss.id].map(k=>MBY.get(k));
+  let step=0,S=bossAt(boss,0,taste),W=S.hp,J=0;
+  const le=team.map(m=>{const mv=bestMove(m.p,boss.slots);return{...m,mv,cat:mv.cat,stab:m.p.slots.includes(mv.type)?1.5:1,cur:m.hp,ko:null,dmg:0}});
+  const Pe=BB.BOSS_S/(taste==='spe'?1+BB.LIKE:1);let next=Pe,c=Math.floor(R()*moves.length);
+  const G=le.map((_,i)=>({hit:.3+i*BB.HIT/n,sp:BB.SPECIAL*(.35+.65*i/n)}));
+  const hit=(a,mult)=>{const def=a.cat==='atk'?S.st.def:S.st.spd,crit=R()<1/16,r=.85+.15*R();
+    const d=Math.round(dmgF(a.L,a.mv.power,a.st[a.cat],def)*a.stab*Math.max(.25,typeEff(a.mv.type,boss.slots))*r*(crit?1.5:1)*mult);
+    J+=d;a.dmg+=d;let e=d;while(e>=W&&step<steps.length-1){e-=W;step++;S=bossAt(boss,step,taste);W=S.hp}W=Math.max(0,W-e)};
+  let t=0;for(let it=0;it<2e4;it++){const alive=le.filter(m=>m.ko==null);if(!alive.length)break;
+    let g=next,T=-1,kind='boss';le.forEach((m,i)=>{if(m.ko!=null)return;if(G[i].sp<g){g=G[i].sp;T=i;kind='sp'}if(G[i].hit<g){g=G[i].hit;T=i;kind='hit'}});
+    if(g>=BB.RIPOSTE)break;t=g;
+    if(kind==='hit'){hit(le[T],1);G[T].hit=g+BB.HIT*(.92+.16*R())}
+    else if(kind==='sp'){hit(le[T],BB.SPECIAL_X);G[T].sp=g+BB.SPECIAL;G[T].hit=Math.max(G[T].hit,g+1)}
+    else{const mv=moves[c++%moves.length],spread=BB.SPREAD.includes(mv.key),atk=mv.cat==='spa'?S.st.spa:S.st.atk,stab=boss.slots.includes(mv.type)?1.5:1;
+      for(const m of spread?alive:[alive[Math.floor(R()*alive.length)]]){const def=mv.cat==='spa'?m.st.spd:m.st.def;
+        const d=Math.round(dmgF(S.level,mv.power,atk,def)*stab*typeEff(mv.type,m.p.slots)*(.85+.15*R())*(spread?BB.SPREAD_X:1));m.cur=Math.max(0,m.cur-d);if(!m.cur)m.ko=g}
+      next=g+Pe}}
+  const allKo=le.every(m=>m.ko!=null);
+  return{step,pct:W/S.hp,dmg:J,dur:allKo?t:BB.RIPOSTE,allKo,team:le,stepName:stepName(steps[step])}}
+const simAvg=(team,boss,taste,k=3)=>{let s=0;for(let i=0;i<k;i++)s+=simBloc(team,boss,taste,hash32('ecrin|'+i+'|'+team.map(m=>m.p.id).join())).dmg;return s/k};
+/* estimation rapide pour présélectionner : dégâts moyens par coup × temps de survie */
+function quickValue(m,boss,taste,n){const S=bossAt(boss,3,taste),mv=bestMove(m.p,boss.slots),stab=m.p.slots.includes(mv.type)?1.5:1;
+  const per=dmgF(m.L,mv.power,m.st[mv.cat],mv.cat==='atk'?S.st.def:S.st.spd)*stab*Math.max(.25,typeEff(mv.type,boss.slots))*.925*(1+.5/16);
+  const moves=BOSSES[boss.id].map(k=>MBY.get(k));let taken=0;for(const bm of moves){const sp=BB.SPREAD.includes(bm.key),atk=bm.cat==='spa'?S.st.spa:S.st.atk;
+    taken+=dmgF(S.level,bm.power,atk,bm.cat==='spa'?m.st.spd:m.st.def)*(boss.slots.includes(bm.type)?1.5:1)*typeEff(bm.type,m.p.slots)*.925*(sp?BB.SPREAD_X:1/n)}
+  taken/=moves.length;const life=Math.min(BB.RIPOSTE,taken>0?m.hp/taken*BB.BOSS_S/(taste==='spe'?1.2:1):BB.RIPOSTE);
+  return per*(life/BB.HIT+life/BB.SPECIAL*BB.SPECIAL_X)}
+function planBloc(cands,boss,taste,size=10){const ranked=cands.map(m=>({m,v:quickValue(m,boss,taste,size)})).sort((a,b)=>b.v-a.v);
+  const pool=[],seen=new Set();for(const x of ranked){if(seen.has(x.m.p.base))continue;seen.add(x.m.p.base);pool.push(x.m);if(pool.length>=size+16)break}
+  let team=pool.slice(0,size),best=simAvg(team,boss,taste);const bench=pool.slice(size);
+  for(let pass=0;pass<2;pass++){let imp=false;for(let i=0;i<team.length;i++)for(let j=0;j<bench.length;j++){const t2=team.slice();t2[i]=bench[j];const v=simAvg(t2,boss,taste);
+    if(v>best*1.002){const out=team[i];team=t2;bench[j]=out;best=v;imp=true}}if(!imp)break}
+  const res=simBloc(team,boss,taste,hash32('ecrin|show|'+team.map(m=>m.p.id).join()));
+  return{team,res,bench,avg:best}}
+
+let bf={rar:['c','u','r','m','l'],own:null,fin:true,mega:false,taste:'atk'};try{Object.assign(bf,JSON.parse(localStorage.getItem('ecrin-bf')||'{}'))}catch(e){}
 const saveBf=()=>{try{localStorage.setItem('ecrin-bf',JSON.stringify(bf))}catch(e){}};
 bother.innerHTML='<option value="">Choisir…</option>'+P.filter(p=>p.rar!=='m').slice().sort((a,b)=>a.name.localeCompare(b.name,'fr')).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+btaste.innerHTML=TASTE.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');btaste.oninput=()=>{bf.taste=btaste.value;saveBf();renderBoss()};
 bother.oninput=()=>{if(bother.value){st.boss=+bother.value;renderView()}};
 bosses.onclick=e=>{const b=e.target.closest('[data-boss]');if(b){st.boss=+b.dataset.boss;renderView()}};
-document.getElementById('bfil').addEventListener('change',e=>{const c=e.target;if(c.dataset.br){bf.rar=c.checked?[...new Set([...bf.rar,c.dataset.br])]:bf.rar.filter(r=>r!==c.dataset.br)}
+document.getElementById('bfil').addEventListener('change',e=>{const c=e.target;if(c.id==='btaste')return;if(c.dataset.br){bf.rar=c.checked?[...new Set([...bf.rar,c.dataset.br])]:bf.rar.filter(r=>r!==c.dataset.br)}
   else if(c.id==='bown')bf.own=c.checked;else if(c.id==='bfin')bf.fin=c.checked;else if(c.id==='bmega')bf.mega=c.checked;saveBf();renderBoss()});
 function bossPlan(b){const fixed=BOSSES[b.id];const moves=fixed?fixed.map(k=>({k,n:MV[k][0],t:MV[k][1]})):b.slots.map(t=>({k:'stab'+t,n:'Attaques '+T.get(t).name,t}));return{fixed:!!fixed,moves,size:fixed?10:6}}
 function rateVs(p,b,moves){let off=0,ot=null;for(const t of p.slots){const e=eff(t,b.slots);if(e>off){off=e;ot=t}}
@@ -1605,6 +1972,12 @@ function renderBoss(){const b=byId.get(st.boss)||byId.get(143);const plan=bossPl
     <p style="margin:0 0 4px"><b>Frappe-le avec :</b> ${weak.length?weak.map(([t,e])=>`${t.name} ×${e}`).join(', '):'aucun type super efficace'}</p>
     <p style="margin:0"><b>Résistent à toutes ses attaques :</b> ${res.length?res.map(t=>t.name).join(', '):'aucun type'}</p></div></div>`;
   const pool=P.filter(p=>bf.rar.includes(p.rar)&&(!bf.own||owned.has(p.id))&&(!bf.fin||p.fin)&&(!bf.mega||p.rar!=='m')&&p.id!==b.id);
+  btastew.hidden=!plan.fixed;btaste.value=bf.taste;
+  if(plan.fixed)renderBlocSim(b,pool);else renderHeur(b,plan,pool);
+  brar.innerHTML=RAR.map(r=>`<label><input type="checkbox" data-br="${r[0]}"${bf.rar.includes(r[0])?' checked':''}> ${r[2]}</label>`).join('');
+  bown.checked=bf.own;bfin.checked=bf.fin;bmega.checked=bf.mega;
+  count.textContent=`Boss : ${b.name}`}
+function renderHeur(b,plan,pool){bres.innerHTML='';
   const rated=pool.map(p=>({p,...rateVs(p,b,plan.moves)})).filter(x=>x.off>0).sort((x,y)=>y.v-x.v);
   const pick=[],alt=[],used=new Set();for(const x of rated){if(used.has(x.p.base))continue;used.add(x.p.base);(pick.length<plan.size?pick:alt).push(x);if(alt.length>=6)break}
   const max=rated.length?rated[0].v:1;
@@ -1614,22 +1987,40 @@ function renderBoss(){const b=byId.get(st.boss)||byId.get(143);const plan=bossPl
   bteam.innerHTML=pick.map(row).join('')||'<p class="note">Aucun Pokémon avec ces filtres. Décoche « Seulement mes Pokémon » ou ajoute des raretés.</p>';
   balt.innerHTML=alt.map((x,i)=>row(x,i+pick.length)).join('');
   bstat.textContent=`${pick.length} / ${plan.size} · ${pool.length} candidats`;
-  brar.innerHTML=RAR.map(r=>`<label><input type="checkbox" data-br="${r[0]}"${bf.rar.includes(r[0])?' checked':''}> ${r[2]}</label>`).join('');
-  bown.checked=bf.own;bfin.checked=bf.fin;bmega.checked=bf.mega;
-  count.textContent=`Boss : ${b.name}`;
-  bnote.textContent='Note sur 100 = score Boss du Pokémon (ses stats), multiplié par l\'efficacité de son meilleur type contre le boss et par sa résistance aux attaques du boss. Une espèce par place. Les Pokébloc se jouent à 10, le boss mondial à 6 ; pour un raid, tu n\'amènes que 2 Pokémon : prends les deux premiers.'}
+  bnote.textContent='Raids et boss mondial : le jeu choisit ces combats côté serveur, donc ici c\'est une estimation. Note sur 100 = score Boss du Pokémon, multiplié par l\'efficacité de son meilleur type contre le boss et par sa résistance à ses attaques. Le boss mondial se joue à 6 ; pour un raid, tu n\'amènes que 2 Pokémon : prends les deux premiers.'}
+let simTok=0;const simCache=new Map();
+function renderBlocSim(b,pool){const own=bf.own&&Object.keys(monsx).length>0;
+  const cands=pool.map(p=>{const o=bf.own&&monsx[p.id];return monOf(p,o?{level:o[0],rank:o[1],shiny:o[2]}:{})});
+  const key=[b.id,bf.taste,cands.map(m=>m.p.id+':'+m.L+':'+m.st.atk).join(',')].join('|');
+  const tok=++simTok;bteam.innerHTML='<p class="note">Simulation des combats en cours…</p>';balt.innerHTML='';bres.innerHTML='';bstat.textContent='';
+  bnote.textContent=`Simulation avec les vraies règles du combat Pokébloc du jeu : chaque Pokémon frappe toutes les 1,1 s avec sa meilleure attaque contre ce boss, lance une attaque spéciale (×3) toutes les 12 s, et le boss riposte toutes les 5 s pendant 150 s. L'équipe est choisie en testant des centaines de combinaisons. ${own?'Niveaux, rangs et chromatiques de tes Pokémon importés pris en compte.':'Pokémon supposés niveau 100, rang 0.'} Le hasard (coups critiques, cibles) fait varier un peu le résultat d'un combat à l'autre.`;
+  setTimeout(()=>{if(tok!==simTok)return;let r=simCache.get(key);if(!r){r=cands.length?planBloc(cands,b,bf.taste):null;simCache.set(key,r)}
+    if(!r||!r.team.length){bteam.innerHTML='<p class="note">Aucun Pokémon avec ces filtres. Décoche « Seulement mes Pokémon » ou ajoute des raretés.</p>';return}
+    const R=r.res,steps=bf.taste==='all'?BB.MULTI:BB.STEPS;const got=steps.slice(1,R.step+1).reduce((a,x)=>a+(x.g||0),0),rb=steps.slice(1,R.step+1).reduce((a,x)=>a+(x.rb||0),0);
+    const kos=R.team.filter(m=>m.ko!=null).length;
+    bres.innerHTML=`<div class="kpis"><div class="kpi"><b style="color:var(--ruby)">${R.stepName}</b><span>palier atteint (${Math.round((1-R.pct)*100)} % de la barre suivante)</span></div><div class="kpi"><b>${fmt.format(R.dmg)}</b><span>dégâts en ${Math.round(R.dur)} s</span></div><div class="kpi"><b>${got}${rb?` + ${rb}`:''}</b><span>objets de goût${rb?' + bonbons mystère':''}</span></div><div class="kpi"><b>${kos} / ${R.team.length}</b><span>K.O. pendant le combat</span></div></div>`;
+    const ordered=R.team.slice().sort((x,y)=>y.dmg-x.dmg);
+    bteam.innerHTML=ordered.map((m,i)=>{const p=m.p,mv=m.mv,e=typeEff(mv.type,b.slots);
+      return `<button type="button" class="tm${owned.has(p.id)?' own':''}" data-id="${p.id}"><em>${i+1}</em>${gem(p)}<div><b>${esc(p.name)}</b><span class="w">${esc(mv.name)} · <span class="${e>1?'ok2':e<1?'ko':''}">${T.get(mv.type).name}${e!==1?' ×'+e:''}</span>${own&&monsx[p.id]?` · Nv. ${m.L}${monsx[p.id][1]?' · rang '+monsx[p.id][1]:''}`:''}</span><span class="w">${m.ko!=null?`<span class="ko">K.O. à ${Math.round(m.ko)} s</span>`:'tient les 150 s'}</span></div><span class="num" style="font:700 16px Sora,sans-serif">${Math.round(m.dmg/R.dmg*100)} %</span></button>`}).join('');
+    const bench=r.bench.map(m=>({m,v:quickValue(m,b,bf.taste,10)})).sort((x,y)=>y.v-x.v).slice(0,6);
+    balt.innerHTML=bench.map(({m},i)=>{const mv=bestMove(m.p,b.slots),e=typeEff(mv.type,b.slots);return `<button type="button" class="tm${owned.has(m.p.id)?' own':''}" data-id="${m.p.id}"><em>${i+11}</em>${gem(m.p)}<div><b>${esc(m.p.name)}</b><span class="w">${esc(mv.name)} · <span class="${e>1?'ok2':e<1?'ko':''}">${T.get(mv.type).name}${e!==1?' ×'+e:''}</span></span></div></button>`}).join('');
+    bstat.textContent=`${R.team.length} / 10 · ${cands.length} candidats · part des dégâts`},30)}
 
-const BM=`(()=>{if(!/pokecatch-online\\.app$/.test(location.hostname)){alert('Ouvre d\\'abord PokéCatch (pokecatch-online.app), puis clique sur ce favori.');return}try{const s=JSON.parse(localStorage.getItem('gachamon-save-v1')||'null');if(!s){alert('Aucune sauvegarde trouvée : connecte-toi et attends que ta partie soit chargée.');return}const ids=new Set(),add=m=>{if(!m)return;const id=Array.isArray(m)?m[1]:m.id;if(Number.isInteger(id))ids.add(id)};(s.mons||[]).forEach(add);((s.mz&&s.mz.m)||[]).forEach(add);((s.pension&&s.pension.mons)||[]).forEach(x=>add(x&&x.mon));((s.under&&s.under.slots)||[]).forEach(z=>((z&&z.mons)||[]).forEach(add));const dx=[];for(const k in (s.dex||{})){const v=s.dex[k];const c=Array.isArray(v)?v[0]:(v&&typeof v==='object'?v.caught:v);if(c>0)dx.push(k)}const txt='PCATCH:'+[...ids].join(',')+';DEX:'+dx.join(',');navigator.clipboard.writeText(txt).then(()=>alert(ids.size+' Pokémon et '+dx.length+' espèces du Pokédex copiés ! Colle-les sur Écrin PokéCatch.'),()=>prompt('Copie ce texte :',txt))}catch(e){alert('Erreur : '+e.message)}})()`;
+const BM=`(()=>{if(!/pokecatch-online\\.app$/.test(location.hostname)){alert('Ouvre d\\'abord PokéCatch (pokecatch-online.app), puis clique sur ce favori.');return}try{const s=JSON.parse(localStorage.getItem('gachamon-save-v1')||'null');if(!s){alert('Aucune sauvegarde trouvée : connecte-toi et attends que ta partie soit chargée.');return}const ids=new Set(),best={},add=m=>{if(!m)return;let id,lv,rk,sh;if(Array.isArray(m)){id=m[1];lv=m[2];const x=m[7]||{};rk=x.rank;sh=x.shiny}else{id=m.id;lv=m.level;rk=m.rank;sh=m.shiny}if(!Number.isInteger(id))return;ids.add(id);const sc=(rk||0)*1000+(lv||0)+(sh?.5:0),b=best[id];if(!b||sc>b.sc)best[id]={sc,lv:lv||1,rk:rk||0,sh:sh?1:0}};(s.mons||[]).forEach(add);((s.mz&&s.mz.m)||[]).forEach(add);((s.pension&&s.pension.mons)||[]).forEach(x=>add(x&&x.mon));((s.under&&s.under.slots)||[]).forEach(z=>((z&&z.mons)||[]).forEach(add));const dx=[];for(const k in (s.dex||{})){const v=s.dex[k];const c=Array.isArray(v)?v[0]:(v&&typeof v==='object'?v.caught:v);if(c>0)dx.push(k)}const txt='PCATCH:'+[...ids].join(',')+';DEX:'+dx.join(',')+';MON:'+Object.entries(best).map(([i,b])=>i+'-'+b.lv+'-'+b.rk+(b.sh?'-s':'')).join(',');navigator.clipboard.writeText(txt).then(()=>alert(ids.size+' Pokémon et '+dx.length+' espèces du Pokédex copiés ! Colle-les sur Écrin PokéCatch.'),()=>prompt('Copie ce texte :',txt))}catch(e){alert('Erreur : '+e.message)}})()`;
 const nums=t=>t.split(/[^0-9]+/).filter(Boolean).map(Number);
 function parseImport(txt){txt=txt.trim();if(!txt)return null;
-  if(/^PCATCH:/i.test(txt)){const [a,b]=txt.slice(7).split(/;\s*DEX:/i);return{ids:nums(a),dex:b!=null?nums(b):null}}
+  if(/^PCATCH:/i.test(txt)){const seg={};txt.slice(7).split(';').forEach((x,i)=>{const m=x.match(/^\s*(DEX|MON):(.*)$/is);if(m)seg[m[1].toUpperCase()]=m[2];else if(!i)seg.IDS=x});
+    let mons=null;if(seg.MON!=null){mons={};for(const e of seg.MON.split(',')){const [id,lv,rk,sh]=e.trim().split('-');if(+id)mons[+id]=[+lv||100,+rk||0,sh==='s'?1:0]}}
+    return{ids:nums(seg.IDS||''),dex:seg.DEX!=null?nums(seg.DEX):null,mons}}
   try{const s=JSON.parse(txt),ids=new Set(),add=m=>{if(!m)return;const id=Array.isArray(m)?m[1]:m.id;if(Number.isInteger(id))ids.add(id)};
     (s.mons||[]).forEach(add);((s.mz&&s.mz.m)||[]).forEach(add);((s.pension&&s.pension.mons)||[]).forEach(x=>add(x&&x.mon));((s.under&&s.under.slots)||[]).forEach(z=>((z&&z.mons)||[]).forEach(add));
-    let dex=null;if(s.dex){dex=[];for(const k in s.dex){const v=s.dex[k];const c=Array.isArray(v)?v[0]:(v&&typeof v==='object'?v.caught:v);if(c>0)dex.push(+k)}}return{ids:[...ids],dex}}catch(e){}
+    let dex=null,mons={};const mm=m=>{if(!m)return;let id,lv,rk,sh;if(Array.isArray(m)){id=m[1];lv=m[2];const x=m[7]||{};rk=x.rank;sh=x.shiny}else{id=m.id;lv=m.level;rk=m.rank;sh=m.shiny}if(!Number.isInteger(id))return;const o=mons[id];if(!o||(rk||0)*1000+(lv||0)>o[1]*1000+o[0])mons[id]=[lv||1,rk||0,sh?1:0]};(s.mons||[]).forEach(mm);((s.mz&&s.mz.m)||[]).forEach(mm);
+    if(s.dex){dex=[];for(const k in s.dex){const v=s.dex[k];const c=Array.isArray(v)?v[0]:(v&&typeof v==='object'?v.caught:v);if(c>0)dex.push(+k)}}return{ids:[...ids],dex,mons}}catch(e){}
   const n=nums(txt);return n.length?{ids:n,dex:null}:null}
 function doImport(replace){const r=parseImport(paste.value);const ids=r&&r.ids;if(!ids){impmsg.textContent='Rien à importer : colle le texte copié par le favori (il commence par PCATCH:).';return}
   if(replace)owned.clear();ids.forEach(i=>owned.add(i));saveOwned();
   if(r.dex){if(replace)dexc.clear();r.dex.forEach(i=>dexc.add(i));saveDex()}
+  if(r.mons){if(replace)monsx={};Object.assign(monsx,r.mons);saveMons()}
   const known=ids.filter(i=>byId.has(i)).length;
   impmsg.textContent=`${ids.length} Pokémon lus, dont ${known} présents dans la tier list. Ta liste en compte maintenant ${owned.size}.`+(r.dex?` Pokédex : ${dexc.size} espèces capturées.`:' Pas de Pokédex dans ce texte : refais le favori pour l\'onglet « À capturer ».');renderView()}
 document.getElementById('bm').href='javascript:'+encodeURIComponent(BM);
@@ -1639,7 +2030,7 @@ document.getElementById('imp').onclick=()=>{impmsg.textContent='';dlg.showModal(
 document.getElementById('dlgx').onclick=()=>dlg.close();
 document.getElementById('doimp').onclick=()=>doImport(true);
 document.getElementById('doadd').onclick=()=>doImport(false);
-document.getElementById('doclr').onclick=()=>{owned.clear();saveOwned();dexc.clear();saveDex();impmsg.textContent='Ta liste est vide.';renderView()};
+document.getElementById('doclr').onclick=()=>{owned.clear();saveOwned();dexc.clear();saveDex();monsx={};saveMons();impmsg.textContent='Ta liste est vide.';renderView()};
 
 function renderView(){for(const v of ['tier','capture','boss'])document.getElementById('v-'+v).hidden=st.view!==v;tierctrl.hidden=st.view!=='tier';
   tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.view===st.view));
