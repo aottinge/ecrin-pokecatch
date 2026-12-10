@@ -208,7 +208,9 @@ textarea{width:100%;min-height:90px;font:14px ui-monospace,monospace;border-radi
   </div>
   <div class="kpis" id="ckpi"></div>
   <p class="note" id="cnote" style="margin:-8px 4px 18px"></p>
-  <div class="sec"><div><h2>Où partir chasser</h2><p class="note" style="margin:6px 0 0">Les lieux où une rencontre a le plus de chances d'être un Pokémon qu'il te manque, avec le moment et la météo choisis.</p></div></div>
+  <div class="sec"><div><h2>Où partir chasser</h2><p class="note" style="margin:6px 0 0">🏅 Les meilleurs chapitres de l'histoire (nommés d'après le badge qu'on y gagne), classés par nombre de Pokémon qu'il te manque et que tu peux y croiser (au moins 1 % de chances par rencontre), avec le moment et la météo choisis.</p></div></div>
+  <div class="spots" id="chaps"></div>
+  <h3 style="margin:0 0 10px;font:700 18px Sora,sans-serif">Les meilleurs lieux, un par un</h3>
   <div class="spots" id="spots"></div>
   <div class="sec"><div><h2>Pokémon pas encore capturés</h2><p class="note" style="margin:6px 0 0">Ouvre une fiche pour voir tous les lieux, avec les chances le matin, la journée et la nuit.</p></div><span class="stat" id="mcount"></span></div>
   <div class="dexbar">
@@ -3308,6 +3310,80 @@ cp.innerHTML=`<option value="now">Maintenant (${PH[phaseNow()].toLowerCase()})</
 for(const [id,k] of [['cr','r'],['cp','p'],['cw','w'],['cs','s']]){const el=document.getElementById(id);el.value=cf[k];el.addEventListener('input',()=>{cf[k]=el.value;try{localStorage.setItem('ecrin-cf',JSON.stringify(cf))}catch(e){}renderCapture()})}
 for(const id of ['mq','ms','mf'])document.getElementById(id).addEventListener('input',()=>{st.mlimit=60;renderCapture()});
 mmore.onclick=()=>{st.mlimit+=60;renderCapture()};
+
+const CHAPS=`K|Badge Roche|Route 1;Route 2;Forêt de Jade
+K|Badge Cascade|Route 3;Mont Sélénite;Route 4;Pont Pépite
+K|Badge Foudre|Route 5;Route 6;Océane;Route 11;Grotte Taupiqueur
+K|Badge Prisme|Route 9;Route 10;Grotte;Route 8;Route 7
+K|Badge Âme|Tour Pokémon;Route 12-13;Route 14-15;Parc Safari
+K|Badge Marais|Piste Cyclable;Repaire Rocket;Routes 7-8;Sylphe SARL
+K|Badge Volcan|Routes 19-20;Centrale;Îles Écume;Manoir Pokémon
+K|Badge Terre|Route 21;Route 1;Forêt de Jade;Route 22
+K|Route Victoire|Route 23;Route Victoire
+J|Badge Zéphyr|Route 29;Routes 30-31;Tour Chétiflor
+J|Badge Essaim|Route 32;Ruines d'Alpha;Caves Jumelles;Route 33;Puits Ramoloss
+J|Badge Plaine|Bois aux Chênes;Route 34;Route 35
+J|Badge Brume|Parc Naturel;Route 36;Route 37;Tour Cendrée
+J|Badge Choc|Route 38;Route 39;Routes 40-41
+J|Badge Minéral|Îles Tourbillon;Route 39;Phare d'Oliville
+J|Lac Colère|Route 42;Mont Creuset;Route 43;Lac Colère
+J|Badge Glacier|Route 43;Repaire Rocket;Repaire Rocket B2
+J|Tour Radio|Doublonville;Sous-sol;Tour Radio
+J|Badge Lever|Route 44;Route de Glace;Routes 45-46;Antre du Dragon
+J|Route Victoire|Route 26;Route 27;Route Victoire
+J|Après la Ligue|Route 22;Route 28;Mont Argenté;Sommet
+H|Badge Roche (Hoenn)|Route 101;Routes 102-103;Route 104;Bois Clémenti
+H|Badge Poing|Route 116;Tunnel Mérazon;Routes 105-106;Grotte Granite
+H|Badge Dynamo|Routes 107-108;Épave;Route 109;Route 110
+H|Badge Chaleur|Route 117;Route 112;Chemin Ardent;Route 113;Sentier Sinuroc
+H|Mont Chimnée|Route 114;Chutes Météore;Mont Chimnée
+H|Badge Balance|Désert de la Route 111;Tour Mirage;New Lavandia;Tunnel Mérazon;Route 104
+H|Badge Plume|Route 118;Route 123;Route 119;Institut Météo;Route 120
+H|Mont Mémoria|Route 121;Parc Safari;Route 122;Mont Mémoria;Sommet du Mont Mémoria;Planque Aqua
+H|Badge Esprit|Route 124;Route 125;Grotte Tréfonds;Salle de glace;Centre Spatial
+H|La crise|Planque Magma;Route 128;Fonds marins;Caverne Fondmer
+H|Badge Pluie|Route 126;Grotte Origine;Route 127;Routes 129-131;Routes 132-134
+H|Route Victoire|Éternara;Route Victoire
+S|Badge Charbon|Route 201;Lac Vérité;Route 202;Route 203;Entrée de Charbourg;Mine de Charbourg
+S|Badge Forêt|Route 204;Pré de Floraville;Route 205 (sud);Les Éoliennes;Forêt Vestigion;Vieux Château;Route 205 (est);Bâtiment Galaxie de Vestigion
+S|Badge Fantôme|Route 206;Grotte Revêche;Route 207;Mont Couronné;Route 208;Square Paisible
+S|Badge Pavé|Route 209;Tour Perdue;Ruines de Bonville;Route 210 (sud);Route 215
+S|Badge Palustre|Hangar Galaxie;Route 214;Tunnel du Ruinemaniac;Rive du Lac Courage;Route 213;Grand Marais;Route 212 (sud);Jardin Trophée;Route 212 (nord)
+S|Badge Mine|Route 210 (nord);Route 211;Mont Couronné (Route 211);Route 218
+S|Les Lacs|Rivage de l'Île de Fer;Île de Fer;Lac Courage asséché;Lac Vérité
+S|Badge Glaçon|Mont Couronné (Route 216);Route 216;Route 217;Rive du Lac Savoir;Lac Savoir
+S|QG Galaxie|QG Galaxie
+S|Monde Distorsion|Mont Couronné;Mont Couronné enneigé;Source Adieu
+S|Badge Phare|Route 219;Chenal 220;Route 221;Route 222
+S|Route Victoire|Chenal 223;Route Victoire
+S|Après la Ligue|Route 225;Chenal 226;Route 227;Route 228;Mont Abrupt
+U|Badge Triple|Route 1;Route 2;Ogoesse;Vestiges du Rêve
+U|Badge Basique|Route 3;Veine Souterraine;Route 3 (est);Maillard
+U|Badge Élytre|Forêt d'Empoigne;Forêt d'Empoigne (est);Pont Sagiciel;Volucité
+U|Château Enfoui|Route 4;Désert Délassant;Château Enfoui
+U|Badge Volt|Route 4 (nord);Méanville;Route 16;Route 5
+U|Badge Sismique|Pont Yoneuve;Port Yoneuve;Hangar Frigorifique
+U|Badge Jet|Route 6;Route 6 (nord);Grotte Électrolithe;Grotte Parsemille
+U|Badge Stalactite|Route 7;Tour des Cieux;Route 7 (nord);Mont Foré;Flocombe
+U|Tour Dragospire|Tourbière Flocombe;Route 8;Tour Dragospire
+U|Badge Mythe|Route 9;Route 9 (est);Janusia
+U|Route Victoire|Route 10;Route Victoire
+U|Après la Ligue|Route 11;Pont du Hameau;Route 12;Route 13;Baie Vaguelone;Route 14;Route 15;Forêt Blanche;Ville Noire;Route 16;Bois des Illusions;Grotte Cyclopéenne
+X|Badge Coléoptère|Route 2;Forêt de Neuvartault;Route 3;Route 22
+X|Illumis|Route 4;Illumis;Illumis (Avenue);Illumis (Tour Prismatique)
+X|Palais Chaydeuvre|Route 5;Fort-Vanitas;Route 6;Palais Chaydeuvre;Route 7;Cave Connecterre
+X|Badge Mur|Route 8;Roche-sur-Gliffe;Route 9;Grotte Étincelante;Relifac-le-Haut
+X|Badge Lutte|Route 10;Route 11;Grotte Miroitante;Yantreizh
+X|Badge Végétal|Route 12;Baie Azur;Port Tempères
+X|Badge Tension|Route 13;Illumis;Route 13 (nord);Centrale de Kalos;Illumis (Tour Prismatique)
+X|Badge Nymphe|Route 14;Romant-sous-Bois;Usine de Poké Balls
+X|Badge Psychisme|Route 15;Route 16;Hôtel Désolation;La Frescale;Caverne Gelée;Route 17;Flusselles
+X|Team Flare|Illumis;Labos Lysandre;Cromlac’h;Repaire Team Flare;Repaire Team Flare (fond)
+X|Badge Iceberg|Route 18;Mozheim;Route 19;Route 19 (ouest);Auffrac-les-Congères
+X|Route Victoire|Route 20;Village Pokémon;Route 21;Route Victoire;Route Victoire (sommet)
+X|Après la Ligue|Batisques;Maison de Combat;Safari des Amis;Grotte Coda;Grotte Coda (fond)`.split('\n').map(l=>{const [r,n,st]=l.split('|');return{r,n,st:st.split(';')}});
+const LOCK=new Map(LOC.map(L=>[L.r+'|'+L.name,L]));
+const CHOF=new Map();for(const c of CHAPS)for(const n of c.st){const k=c.r+'|'+n;if(!CHOF.has(k))CHOF.set(k,[]);CHOF.get(k).push(c.n)}
 function renderCapture(){const ph=cf.p==='now'?phaseNow():+cf.p,wx=cf.w;
   const locs=LOC.filter(L=>!cf.r||L.r===cf.r);
   const wild=new Set();locs.forEach(L=>L.ents.forEach(e=>wild.add(e.id)));
@@ -3325,9 +3401,19 @@ function renderCapture(){const ph=cf.p==='now'?phaseNow():+cf.p,wx=cf.w;
   const seen=new Set();const top=[];for(const x of sp){const k=x.L.r+x.got.map(g=>g.id+':'+Math.round(g.pct)).join();if(seen.has(k))continue;seen.add(k);top.push(x);if(top.length>=9)break}
   spots.innerHTML=top.map(x=>{const L=x.L;const bp=x.byPh.indexOf(Math.max(...x.byPh));const bw=x.wxs.filter(o=>o.t>x.s*1.08).sort((a,b)=>b.t-a.t)[0];
     const when=L.indoor?'Intérieur : l\'heure et la météo ne comptent pas.':`Meilleur moment : ${PHL[bp]} (${pc(x.byPh[bp])})${bw?` · mieux encore par ${WX[bw.k].n} (${pc(bw.t)}, ${Math.round(bw.pct)} % des heures)`:''}.`;
-    return `<article class="spot"><header><h3>${esc(L.name)}<small>${REG[L.r]} · ${BGN[L.bg]||L.bg}${L.dayOnly?' · accessible le jour':''}</small></h3><div class="big">${pc(x.s)}<small>${x.got.length} manquant${x.got.length>1?'s':''}</small></div></header>
+    return `<article class="spot"><header><h3>${esc(L.name)}<small>${REG[L.r]} · 🏅 ${esc((CHOF.get(L.r+'|'+L.name)||[]).join(', '))} · ${BGN[L.bg]||L.bg}${L.dayOnly?' · accessible le jour':''}</small></h3><div class="big">${pc(x.s)}<small>${x.got.length} manquant${x.got.length>1?'s':''}</small></div></header>
     <div class="mons">${x.got.slice(0,12).map(g=>{const p=byId.get(g.id);return `<button type="button" data-id="${p.id}" title="${esc(p.name)} : ${pc(g.pct)}">${gem(p)}${esc(p.name)} <small>${pc(g.pct)}</small></button>`}).join('')}${x.got.length>12?`<span class="note" style="margin:0">+${x.got.length-12}</span>`:''}</div>
     <p class="note" style="margin:0">${when}</p></article>`}).join('')||'<p class="note">Aucun Pokémon manquant dans ces lieux. Bravo !</p>';
+  // chapitres (badges)
+  const spBy=new Map(sp.map(x=>[x.L.r+'|'+x.L.name,x]));
+  const dayMiss=L=>{const o=new Set();for(const q of [0,1,2])for(const [id] of enc(L,q,wx))if(missS.has(id))o.add(id);return o};
+  const chl=CHAPS.filter(c=>!cf.r||c.r===cf.r).map(c=>{const ids=new Map(),pl=[],day=new Set();
+    for(const n of c.st){const L=LOCK.get(c.r+'|'+n);if(!L)continue;dayMiss(L).forEach(i=>day.add(i));const x=spBy.get(c.r+'|'+n);if(!x)continue;pl.push(x);for(const g of x.got)if(!ids.has(g.id)||ids.get(g.id)<g.pct)ids.set(g.id,g.pct)}
+    if(!ids.size)return null;const all=[...ids].sort((a,b)=>b[1]-a[1]);return{c,all,ids:all.filter(v=>v[1]>=1),rare:all.filter(v=>v[1]<1).length,pl:pl.sort((a,b)=>b.got.length-a.got.length||b.s-a.s),day:day.size}}).filter(Boolean);
+  chl.sort((a,b)=>b.ids.length-a.ids.length||b.rare-a.rare||b.day-a.day||((b.pl[0]||{}).s||0)-((a.pl[0]||{}).s||0));
+  chaps.innerHTML=chl.slice(0,6).map((x,i)=>`<article class="spot"><header><h3>${i+1}. 🏅 ${esc(x.c.n)}<small>${REG[x.c.r]} · ${x.pl.length} lieu${x.pl.length>1?'x':''} utile${x.pl.length>1?'s':''} sur ${x.c.st.length}</small></h3><div class="big">${x.ids.length}<small>manquant${x.ids.length>1?'s':''} ${PHL[ph]}</small></div></header>
+    <div class="mons">${x.ids.slice(0,12).map(([id,v])=>{const p=byId.get(id);return `<button type="button" data-id="${p.id}" title="${esc(p.name)} : ${pc(v)}">${gem(p)}${esc(p.name)} <small>${pc(v)}</small></button>`}).join('')}${x.ids.length>12?`<span class="note" style="margin:0">+${x.ids.length-12}</span>`:''}${x.rare?`<span class="note" style="margin:0">et ${x.rare} plus rare${x.rare>1?'s':''} (moins de 1 % par rencontre)</span>`:''}</div>
+    <p class="note" style="margin:0">${x.pl.length?'Lieux : '+x.pl.slice(0,4).map(y=>`<b>${esc(y.L.name)}</b> (${y.got.length}, ${pc(y.s)})`).join(' · ')+'. ':''}En comptant matin, journée et nuit : ${x.day} manquant${x.day>1?'s':''}, rares compris.</p></article>`).join('')||'<p class="note">Aucun chapitre avec des Pokémon manquants à ce moment.</p>';
   // missing list
   const q=norm(mq.value.trim()),ms_=ms.value,mf_=mf.value;
   let M=miss.map(id=>({p:byId.get(id),i:infoOf(id)}));
