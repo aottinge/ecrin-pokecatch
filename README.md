@@ -18,3 +18,7 @@ Projet de fan, non officiel.
 ## Tous les boss (calcul du jeu)
 
 L'onglet « Équipes anti-boss » couvre les boss Pokébloc (simulation du combat), les légendaires et errants (normal, Élite I à V, Élite ✦ chroma), les méga légendaires, Arceus et les raids. Pour ces combats, le site reproduit le calcul « équipe auto » du jeu (vérifié identique au code du jeu sur 160 cas). Filtre « Rang élite minimum » et prise en compte du niveau et du rang élite des Pokémon importés, aussi dans le Souterrain (calcul exact contre les gardiens, équipes de 3).
+
+## Méga-Gemmes
+
+Onglet `#mega` : les 42 Méga-Gemmes et toutes leurs sources (histoire de Kalos, Pokémon sauvages, raids Méga, lieux à visiter, objectifs), lues dans les tables du jeu. Le favori d'import exporte aussi les gemmes obtenues (normales et chromatiques) pour filtrer celles qui manquent.

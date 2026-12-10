@@ -136,6 +136,7 @@ textarea{width:100%;min-height:90px;font:14px ui-monospace,monospace;border-radi
 .bcard>.pic{width:88px;height:88px}
 .team{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
 .tm{display:grid;grid-template-columns:22px 48px minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;cursor:pointer}
+.mc{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card)}.mc .w{display:block;font-size:13px;color:var(--mute);margin-top:3px}.mc .w b{color:var(--ink,inherit)}.mc .tag{margin-left:6px}
 .tm .pic{width:48px;height:48px}.tm em{font-style:normal;color:var(--mute)}.tm b{display:block;line-height:1.2}.tm span.w{font-size:12px;color:var(--mute);display:block}
 .tm.own{border-color:var(--ruby)}
 .ok2{color:#0f8a6c;font-weight:600}.ko{color:#c0392b;font-weight:600}
@@ -153,7 +154,7 @@ textarea{width:100%;min-height:90px;font:14px ui-monospace,monospace;border-radi
     <div><h1>Écrin PokéCatch</h1><p>Où investir tes gemmes et tes opales : les quatre meilleurs Pokémon de chaque type, pour chaque rareté et chaque contenu.</p></div>
     <div class="hbtns"><span class="stat" id="count"></span><button type="button" class="btn" id="imp">Importer ma collection</button></div>
   </div>
-  <nav class="tabs" id="tabs" role="tablist" aria-label="Sections"><button type="button" role="tab" data-view="tier">Tier list</button><button type="button" role="tab" data-view="capture">À capturer</button><button type="button" role="tab" data-view="boss">Équipes anti-boss</button></nav>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Sections"><button type="button" role="tab" data-view="tier">Tier list</button><button type="button" role="tab" data-view="capture">À capturer</button><button type="button" role="tab" data-view="boss">Équipes anti-boss</button><button type="button" role="tab" data-view="mega">Méga-Gemmes</button></nav>
   <div class="ctrl" id="tierctrl">
     <div class="grp"><span>Contenu</span><div class="seg" id="act"></div></div>
     <div class="grp"><span>Rareté de la gemme</span><div class="seg" id="rar"></div></div>
@@ -220,6 +221,18 @@ textarea{width:100%;min-height:90px;font:14px ui-monospace,monospace;border-radi
 </div></section>
 </div>
 
+<div id="v-mega" hidden>
+<section class="band"><div class="wrap">
+  <div class="sec"><div><h2>Où trouver les Méga-Gemmes</h2><p class="note" style="margin:6px 0 0">Les 42 gemmes et toutes leurs sources, lues dans le code du jeu. Sauf l'histoire, toutes demandent d'avoir battu la Ligue de Kalos. La gemme normale et la gemme chromatique se comptent à part : une source qui donne une gemme a environ 10 % de chances de donner la version chromatique.</p></div><span class="note" id="mstat"></span></div>
+  <div class="zf" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0">
+    <input id="megq" type="search" placeholder="Chercher une gemme ou un Pokémon" style="flex:1;min-width:200px">
+    <label id="mmissw" hidden style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="mmiss"> Seulement celles qui me manquent</label>
+  </div>
+  <div class="pills" id="mmeth" role="group" aria-label="Méthode"></div>
+  <div class="zones" id="megalist"></div>
+  <p class="note">Les Méga légendaires (Mewtwo X/Y, Latias, Latios, Kyogre, Groudon, Rayquaza, Diancie) se battent dans l'onglet <a href="#boss-71501">Équipes anti-boss</a>, catégorie méga légendaires, avec les paliers Élite.</p>
+</div></section>
+</div>
 <div id="v-boss" hidden>
 <section class="band"><div class="wrap">
   <div class="sec"><div><h2>Choisis le boss</h2><p class="note" style="margin:6px 0 0">Boss Pokébloc, légendaires (normal, Élite I à V et Élite ✦ chromatique), méga légendaires, Arceus et raids.</p></div>
@@ -3152,8 +3165,8 @@ let dexc=new Set();try{dexc=new Set(JSON.parse(localStorage.getItem('ecrin-dex')
 const saveDex=()=>{try{localStorage.setItem('ecrin-dex',JSON.stringify([...dexc]))}catch(e){}};
 let monsx={};try{monsx=JSON.parse(localStorage.getItem('ecrin-mons')||'{}')}catch(e){}
 const saveMons=()=>{try{localStorage.setItem('ecrin-mons',JSON.stringify(monsx))}catch(e){}};
-function readHash(){const h=location.hash.slice(1).split('-');if(h[0]==='capture'||h[0]==='boss'){st.view=h[0];if(h[0]==='boss'){if(h[1]==='raid'&&byId.has(+h[2])){st.boss=+h[2];st.bcat='raid';st.btier=0}else if(byId.has(+h[1])){st.boss=+h[1];st.bcat=catOf(st.boss);st.btier=Math.min(6,Math.max(0,+h[2]||0))}}return}st.view='tier';if(ACT.some(a=>a[0]===h[0]))st.act=h[0];if(RAR.some(r=>r[1]===h[1]))st.rar=RAR.find(r=>r[1]===h[1])[0]}
-function writeHash(){const h=st.view==='capture'?'capture':st.view==='boss'?(st.bcat==='raid'?'boss-raid-'+st.boss:'boss-'+st.boss+(st.btier?'-'+st.btier:'')):st.act+'-'+RAR.find(r=>r[0]===st.rar)[1];if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h)}
+function readHash(){const h=location.hash.slice(1).split('-');if(h[0]==='mega'){st.view='mega';return}if(h[0]==='capture'||h[0]==='boss'){st.view=h[0];if(h[0]==='boss'){if(h[1]==='raid'&&byId.has(+h[2])){st.boss=+h[2];st.bcat='raid';st.btier=0}else if(byId.has(+h[1])){st.boss=+h[1];st.bcat=catOf(st.boss);st.btier=Math.min(6,Math.max(0,+h[2]||0))}}return}st.view='tier';if(ACT.some(a=>a[0]===h[0]))st.act=h[0];if(RAR.some(r=>r[1]===h[1]))st.rar=RAR.find(r=>r[1]===h[1])[0]}
+function writeHash(){const h=st.view==='mega'?'mega':st.view==='capture'?'capture':st.view==='boss'?(st.bcat==='raid'?'boss-raid-'+st.boss:'boss-'+st.boss+(st.btier?'-'+st.btier:'')):st.act+'-'+RAR.find(r=>r[0]===st.rar)[1];if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h)}
 
 const gem=(p,size)=>{const a=T.get(p.slots[0]).color,b=p.slots[1]?T.get(p.slots[1]).color:null;
   return `<span class="pic"><svg viewBox="0 0 40 40" style="color:${a};--c2:${b||a}" aria-hidden="true"><use href="#${b?'g2':'g'}"/></svg><img src="${SPR}${p.id}.png" alt="" loading="lazy" decoding="async"></span>`};
@@ -3555,12 +3568,86 @@ function renderBlocSim(b,pool){const own=bf.own&&Object.keys(monsx).length>0;
     balt.innerHTML=bench.map(({m},i)=>{const mv=bestMove(m.p,b.slots),e=typeEff(mv.type,b.slots);return `<button type="button" class="tm${owned.has(m.p.id)?' own':''}" data-id="${m.p.id}"><em>${i+11}</em>${gem(m.p)}<div><b>${esc(m.p.name)}</b><span class="w">${esc(mv.name)} · <span class="${e>1?'ok2':e<1?'ko':''}">${T.get(mv.type).name}${e!==1?' ×'+e:''}</span></span></div></button>`}).join('');
     bstat.textContent=`${R.team.length} / 10 · ${cands.length} candidats · part des dégâts`},30)}
 
-const BM=`(()=>{if(!/pokecatch-online\\.app$/.test(location.hostname)){alert('Ouvre d\\'abord PokéCatch (pokecatch-online.app), puis clique sur ce favori.');return}try{const s=JSON.parse(localStorage.getItem('gachamon-save-v1')||'null');if(!s){alert('Aucune sauvegarde trouvée : connecte-toi et attends que ta partie soit chargée.');return}const ids=new Set(),best={},add=m=>{if(!m)return;let id,lv,rk,sh;if(Array.isArray(m)){id=m[1];lv=m[2];const x=m[7]||{};rk=x.rank;sh=x.shiny}else{id=m.id;lv=m.level;rk=m.rank;sh=m.shiny}if(!Number.isInteger(id))return;ids.add(id);const sc=(rk||0)*1000+(lv||0)+(sh?.5:0),b=best[id];if(!b||sc>b.sc)best[id]={sc,lv:lv||1,rk:rk||0,sh:sh?1:0}};(s.mons||[]).forEach(add);((s.mz&&s.mz.m)||[]).forEach(add);((s.pension&&s.pension.mons)||[]).forEach(x=>add(x&&x.mon));((s.under&&s.under.slots)||[]).forEach(z=>((z&&z.mons)||[]).forEach(add));const dx=[];for(const k in (s.dex||{})){const v=s.dex[k];const c=Array.isArray(v)?v[0]:(v&&typeof v==='object'?v.caught:v);if(c>0)dx.push(k)}const txt='PCATCH:'+[...ids].join(',')+';DEX:'+dx.join(',')+';MON:'+Object.entries(best).map(([i,b])=>i+'-'+b.lv+'-'+b.rk+(b.sh?'-s':'')).join(',');navigator.clipboard.writeText(txt).then(()=>alert(ids.size+' Pokémon et '+dx.length+' espèces du Pokédex copiés ! Colle-les sur Écrin PokéCatch.'),()=>prompt('Copie ce texte :',txt))}catch(e){alert('Erreur : '+e.message)}})()`;
+/* ---------- Méga-Gemmes : où les trouver (tables du jeu, build 4a1547283b) ---------- */
+const GEMN={venusaurite:'Florizarrite','charizardite-x':'Dracaufite X','charizardite-y':'Dracaufite Y',blastoisinite:'Tortankite',beedrillite:'Dardargnite',pidgeotite:'Roucarnagite',alakazite:'Alakazamite',slowbronite:'Flagadossite',gengarite:'Ectoplasmite',kangaskhanite:'Kangourexite',pinsirite:'Scarabruite',gyaradosite:'Léviatorite',aerodactylite:'Ptéraïte',ampharosite:'Pharampite',steelixite:'Steelixite',scizorite:'Cizayoxite',heracronite:'Scarhinoïte',houndoominite:'Démolossite',tyranitarite:'Tyranocivite',sceptilite:'Jungkite',blazikenite:'Braségalite',swampertite:'Laggronite',gardevoirite:'Gardevoirite',sablenite:'Ténéfixite',mawilite:'Mysdibulite',aggronite:'Galekingite',medichamite:'Charminite',manectite:'Élecsprintite',sharpedonite:'Sharpedite',cameruptite:'Caméruptite',altarianite:'Altarite',banettite:'Branettite',absolite:'Absolite',glalitite:'Oniglalite',salamencite:'Drattakite',metagrossite:'Métalossite',lopunnite:'Lockpinite',garchompite:'Carchacrokite',lucarionite:'Lucarite',abomasite:'Blizzarite',galladite:'Gallamite',audinite:'Nanméouïte'};
+const GEMM={venusaurite:70031,'charizardite-x':70061,'charizardite-y':70062,blastoisinite:70091,beedrillite:70151,pidgeotite:70181,alakazite:70651,slowbronite:70801,gengarite:70941,kangaskhanite:71151,pinsirite:71271,gyaradosite:71301,aerodactylite:71421,ampharosite:71811,steelixite:72081,scizorite:72121,heracronite:72141,houndoominite:72291,tyranitarite:72481,sceptilite:72541,blazikenite:72571,swampertite:72601,gardevoirite:72821,sablenite:73021,mawilite:73031,aggronite:73061,medichamite:73081,manectite:73101,sharpedonite:73191,cameruptite:73231,altarianite:73341,banettite:73541,absolite:73591,glalitite:73621,salamencite:73731,metagrossite:73761,lopunnite:74281,garchompite:74451,lucarionite:74481,abomasite:74601,galladite:74751,audinite:75311};
+const WHEN={day:'☀ de jour',night:'☾ de nuit',rain:'🌧 pluie',storm:'⛈ orage',blizzard:'❄ blizzard',gale:'🌬 bourrasque',snow:'🌨 neige',fog:'🌫 brouillard',sun:'☀ soleil ardent'};
+const MEGA_SRC=[
+ // [méthode, gemmes, lieu, condition, taux, détail]
+ ['story',['venusaurite','charizardite-x','charizardite-y','blastoisinite'],'Labo Platane (Kalos)','','100 %','Le professeur Platane donne la gemme du starter de Kanto choisi juste avant : Bulbizarre → Florizarrite, Salamèche → Dracaufite X ou Y au choix, Carapuce → Tortankite.'],
+ ['story',['mawilite'],'Cave Connecterre (Kalos)','','100 %','Chapitre Palais Chaydeuvre : bats le Méga-Mysdibule calme, il laisse sa gemme (perdre contre lui compte comme une défaite).'],
+ ['story',['lucarionite'],'Tour Maîtrise (Kalos)','','100 %','Offerte à la Tour Maîtrise, au chapitre du Badge Végétal.'],
+ ['story',['tyranitarite'],'Route Victoire (Kalos)','','100 %','Bats le Méga-Tyranocif calme : il laisse sa gemme.'],
+ ['wild',['venusaurite'],'Forêt de Jade (Kanto)','','1 %','Bulbizarre, Herbizarre ou Florizarre sauvage'],
+ ['wild',['charizardite-x','charizardite-y'],'Route 3 ou Route 9 (Kanto)','night','1 %','Salamèche, Reptincel ou Dracaufeu sauvage ; X ou Y au hasard parmi celles qui te manquent'],
+ ['wild',['blastoisinite'],'Route 1 ou Pont Pépite (Kanto)','rain','1 %','Carapuce, Carabaffe ou Tortank sauvage'],
+ ['wild',['beedrillite'],'Forêt de Jade (Kanto)','day','1 %','Aspicot, Coconfort ou Dardargnan sauvage'],
+ ['wild',['pinsirite'],'Parc Naturel (Johto) ou Parc Safari','day','3 %','Scarabrute sauvage'],
+ ['wild',['scizorite'],'Parc Naturel (Johto)','day','3 %','Insécateur ou Cizayox sauvage'],
+ ['wild',['heracronite'],'Route 33 ou Route 42 (Johto)','day','3 %','Scarhino sauvage'],
+ ['wild',['houndoominite'],'Partout','night','1,5 %','Malosse ou Démolosse sauvage'],
+ ['wild',['tyranitarite'],'Partout','','3 %','Embrylex, Ymphect ou Tyranocif sauvage'],
+ ['wild',['sceptilite'],'Route 101 ou Route 119 (Hoenn)','','1 %','Arcko, Massko ou Jungko sauvage'],
+ ['wild',['blazikenite'],'Routes 102-103 (Hoenn)','night','1 %','Poussifeu, Galifeu ou Braségali sauvage'],
+ ['wild',['swampertite'],'Route 104 (Hoenn)','rain','1 %','Gobou, Flobio ou Laggron sauvage'],
+ ['wild',['mawilite'],'Partout','','3 %','Mysdibule sauvage'],
+ ['wild',['aggronite'],'Grotte Granite (Hoenn)','','1 %','Galekid, Galegon ou Galeking sauvage'],
+ ['wild',['lopunnite'],'Square Paisible ou Pré de Floraville (Sinnoh)','','1 %','Laporeille ou Lockpin sauvage'],
+ ['raid',['slowbronite'],'Route 12-13 (Kanto)','rain','3 %','Chapitre du Badge Âme'],
+ ['raid',['gyaradosite'],'Lac Colère (Johto)','storm','3 %','Chapitre du Lac Colère'],
+ ['raid',['absolite'],'Route 120 (Hoenn)','storm','3 %','Chapitre du Badge Plume'],
+ ['raid',['abomasite'],'Route 216 ou 217 (Sinnoh)','blizzard','3 %','Chapitre du Badge Glaçon'],
+ ['raid',['pidgeotite'],'Route 1 ou 2 (Kanto)','gale','3 %','Chapitre du Badge Roche'],
+ ['raid',['manectite'],'Route 110 (Hoenn)','storm','3 %','Chapitre du Badge Dynamo'],
+ ['raid',['altarianite'],'Route 114 (Hoenn)','gale','3 %','Chapitre du Mont Chimnée'],
+ ['raid',['glalitite'],'Sommet du Mont Mémoria (Hoenn)','snow','3 %','Chapitre du Mont Mémoria'],
+ ['raid',['sharpedonite'],'Route 124 (Hoenn)','rain','3 %','Chapitre du Badge Esprit'],
+ ['raid',['lucarionite'],'Tour Maîtrise (Kalos)','','100 %','Contre Cornélia, chapitre du Badge Végétal. Raid toujours chromatique : donne la Lucarite chromatique.'],
+ ['spot',['gengarite'],'Tour Pokémon (Kanto)','','1 %','Avec Ectoplasma dans ton équipe'],
+ ['spot',['ampharosite'],'Phare d\'Oliville (Johto)','','1 %','Avec Pharamp dans ton équipe'],
+ ['spot',['medichamite'],'Sommet du Mont Mémoria (Hoenn)','fog','1 %','Avec Charmina dans ton équipe'],
+ ['spot',['cameruptite'],'Route 112 (Hoenn)','sun','1 %','Avec Camérupt dans ton équipe'],
+ ['spot',['banettite'],'Sommet du Mont Mémoria (Hoenn)','night','1 %','Avec Branette dans ton équipe'],
+ ['spot',['galladite'],'Route 209 (Sinnoh)','','1 %','Avec Gallame et Gardevoir dans ton équipe'],
+ ['goal',['gardevoirite'],'Souterrain','','100 %','Monte un Gardevoir au rang élite V (un chromatique pour la version chroma)'],
+ ['goal',['salamencite'],'Souterrain','','100 %','Monte un Drattak au rang élite V (un chromatique pour la version chroma)'],
+ ['goal',['garchompite'],'Souterrain','','100 %','Monte un Carchacrok au rang élite V (un chromatique pour la version chroma)'],
+ ['goal',['metagrossite'],'Tour de Combat','','100 %','Atteins l\'étage 165 (étage 200 pour la version chroma)'],
+ ['goal',['kangaskhanite'],'Pension','','100 %','Obtiens un œuf de Kangourex (un œuf chromatique pour la version chroma)'],
+ ['goal',['audinite'],'Pension','','100 %','Fais éclore 25 œufs pendant qu\'un Nanméouïe est à la Pension (un Nanméouïe chromatique pour la version chroma)'],
+ ['goal',['alakazite'],'Salle de jeux','','100 %','Le premier lot du pousse-jetons : pousse-le jusqu\'au bord'],
+ ['goal',['aerodactylite','steelixite','sablenite'],'Souterrain, étage 150+','','10 %','Chaque Géode Suprême ouverte a 10 % de chances de donner l\'une de ces trois gemmes']];
+const MEGA_METH={story:['🎁','Histoire de Kalos','Une seule fois, en jouant l\'histoire de Kalos. Les autres méthodes peuvent aussi les donner.'],
+ wild:['🌿','Pokémon sauvages','Bats ou capture un Pokémon sauvage de la famille, dans un chapitre de l\'histoire (pas en zone, événement, Tour ou errant), au bon endroit et au bon moment. N\'importe quel membre de la famille compte, mais seuls ceux qui apparaissent à cet endroit sont possibles.'],
+ raid:['⚡','Raids Méga','Le Méga prend sa route pendant environ 1 heure sur 14 et amène sa météo. On ne peut pas le capturer, mais chaque victoire a 3 % de chances de donner sa gemme. Environ 1 combat sur 10, le Méga est chromatique et donne la gemme chromatique.'],
+ spot:['❓','Lieux à visiter','Commence le chapitre de ce lieu avec le bon Pokémon dans ton équipe (et la bonne météo ou heure) : 1 % de chances. Après chaque essai, il faut 15 combats (n\'importe où) avant le suivant. Trouvée, la gemme t\'attend sous forme de « ? » sur la route.'],
+ goal:['🏆','Objectifs','Garanties une fois l\'objectif atteint.']};
+let megaHave={g:new Set(),s:new Set()};try{const o=JSON.parse(localStorage.getItem('ecrin-mega')||'null');if(o)megaHave={g:new Set(o.g),s:new Set(o.s)}}catch(e){}
+const saveMega=()=>{try{localStorage.setItem('ecrin-mega',JSON.stringify({g:[...megaHave.g],s:[...megaHave.s]}))}catch(e){}};
+let mf={m:'',q:'',miss:false};
+function renderMega(){const known=megaHave.g.size+megaHave.s.size>0;
+  mmeth.innerHTML=[['','Toutes'],...Object.entries(MEGA_METH).map(([k,v])=>[k,v[0]+' '+v[1]])].map(([k,n])=>`<button type="button" data-mm="${k}" aria-pressed="${mf.m===k}">${n}</button>`).join('');
+  mmiss.checked=mf.miss;mmissw.hidden=!known;
+  const q=norm(mf.q.trim());
+  const okGem=k=>(!q||norm(GEMN[k]).includes(q)||norm((byId.get(GEMM[k])||{}).name||'').includes(q))&&(!mf.miss||!known||!megaHave.g.has(k));
+  const badge=k=>known?`${megaHave.g.has(k)?'<span class="tag" style="background:var(--ruby);color:#fff">obtenue</span>':''}${megaHave.s.has(k)?'<span class="tag">✨ chroma obtenue</span>':''}`:'';
+  const sec=Object.entries(MEGA_METH).filter(([k])=>!mf.m||mf.m===k).map(([k,[ic,ti,txt]])=>{
+    const rows=MEGA_SRC.filter(r=>r[0]===k&&r[1].some(okGem));if(!rows.length)return'';
+    return `<div class="zone" style="grid-column:1/-1"><h3>${ic} ${ti}</h3><p class="note" style="margin:0 0 10px">${txt}</p><div class="team">${rows.map(([,gs,at,wh,rate,det])=>{const g0=gs.filter(okGem),p=byId.get(GEMM[g0[0]]);
+      return `<div class="mc">${p?gem(p):''}<div><b>${g0.map(g=>esc(GEMN[g])).join(' / ')}</b><span class="w">${g0.map(g=>esc((byId.get(GEMM[g])||{}).name||'')).join(' / ')}${badge(g0[0])}</span><span class="w"><b style="display:inline">${esc(at)}</b>${wh?' · '+WHEN[wh]:''}</span><span class="w">${esc(det)}</span></div><span class="num" style="font:700 16px Sora,sans-serif;color:var(--ruby)">${rate}</span></div>`}).join('')}</div></div>`}).join('');
+  megalist.innerHTML=sec||'<p class="note">Aucune gemme avec ces filtres.</p>';
+  const nGot=known?Object.keys(GEMN).filter(k=>megaHave.g.has(k)).length:0;
+  mstat.textContent=known?`${nGot} / 42 gemmes normales · ${Object.keys(GEMN).filter(k=>megaHave.s.has(k)).length} / 42 chromatiques`:'42 Méga-Gemmes';
+  count.textContent='Méga-Gemmes'}
+mmeth.onclick=e=>{const b=e.target.closest('[data-mm]');if(b){mf.m=b.dataset.mm;renderMega()}};
+megq.oninput=()=>{mf.q=megq.value;renderMega()};mmiss.onchange=()=>{mf.miss=mmiss.checked;renderMega()};
+
+const BM=`(()=>{if(!/pokecatch-online\\.app$/.test(location.hostname)){alert('Ouvre d\\'abord PokéCatch (pokecatch-online.app), puis clique sur ce favori.');return}try{const s=JSON.parse(localStorage.getItem('gachamon-save-v1')||'null');if(!s){alert('Aucune sauvegarde trouvée : connecte-toi et attends que ta partie soit chargée.');return}const ids=new Set(),best={},add=m=>{if(!m)return;let id,lv,rk,sh;if(Array.isArray(m)){id=m[1];lv=m[2];const x=m[7]||{};rk=x.rank;sh=x.shiny}else{id=m.id;lv=m.level;rk=m.rank;sh=m.shiny}if(!Number.isInteger(id))return;ids.add(id);const sc=(rk||0)*1000+(lv||0)+(sh?.5:0),b=best[id];if(!b||sc>b.sc)best[id]={sc,lv:lv||1,rk:rk||0,sh:sh?1:0}};(s.mons||[]).forEach(add);((s.mz&&s.mz.m)||[]).forEach(add);((s.pension&&s.pension.mons)||[]).forEach(x=>add(x&&x.mon));((s.under&&s.under.slots)||[]).forEach(z=>((z&&z.mons)||[]).forEach(add));const dx=[];for(const k in (s.dex||{})){const v=s.dex[k];const c=Array.isArray(v)?v[0]:(v&&typeof v==='object'?v.caught:v);if(c>0)dx.push(k)}const txt='PCATCH:'+[...ids].join(',')+';DEX:'+dx.join(',')+';MON:'+Object.entries(best).map(([i,b])=>i+'-'+b.lv+'-'+b.rk+(b.sh?'-s':'')).join(',')+(s.mega?';MEGA:'+Object.keys(s.mega.g||{}).filter(k=>[].concat(s.mega.g[k]).reduce((a,b)=>a+(+b||0),0)>0).join(',')+';MEGAS:'+Object.keys(s.mega.s||{}).filter(k=>[].concat(s.mega.s[k]).reduce((a,b)=>a+(+b||0),0)>0).join(','):'');navigator.clipboard.writeText(txt).then(()=>alert(ids.size+' Pokémon et '+dx.length+' espèces du Pokédex copiés ! Colle-les sur Écrin PokéCatch.'),()=>prompt('Copie ce texte :',txt))}catch(e){alert('Erreur : '+e.message)}})()`;
 const nums=t=>t.split(/[^0-9]+/).filter(Boolean).map(Number);
 function parseImport(txt){txt=txt.trim();if(!txt)return null;
-  if(/^PCATCH:/i.test(txt)){const seg={};txt.slice(7).split(';').forEach((x,i)=>{const m=x.match(/^\s*(DEX|MON):(.*)$/is);if(m)seg[m[1].toUpperCase()]=m[2];else if(!i)seg.IDS=x});
+  if(/^PCATCH:/i.test(txt)){const seg={};txt.slice(7).split(';').forEach((x,i)=>{const m=x.match(/^\s*(DEX|MON|MEGAS|MEGA):(.*)$/is);if(m)seg[m[1].toUpperCase()]=m[2];else if(!i)seg.IDS=x});
     let mons=null;if(seg.MON!=null){mons={};for(const e of seg.MON.split(',')){const [id,lv,rk,sh]=e.trim().split('-');if(+id)mons[+id]=[+lv||100,+rk||0,sh==='s'?1:0]}}
-    return{ids:nums(seg.IDS||''),dex:seg.DEX!=null?nums(seg.DEX):null,mons}}
+    const mk=t=>t.split(',').map(x=>x.trim().toLowerCase()).filter(x=>x in GEMN);return{ids:nums(seg.IDS||''),dex:seg.DEX!=null?nums(seg.DEX):null,mons,mega:seg.MEGA!=null?{g:mk(seg.MEGA),s:mk(seg.MEGAS||'')}:null}}
   try{const s=JSON.parse(txt),ids=new Set(),add=m=>{if(!m)return;const id=Array.isArray(m)?m[1]:m.id;if(Number.isInteger(id))ids.add(id)};
     (s.mons||[]).forEach(add);((s.mz&&s.mz.m)||[]).forEach(add);((s.pension&&s.pension.mons)||[]).forEach(x=>add(x&&x.mon));((s.under&&s.under.slots)||[]).forEach(z=>((z&&z.mons)||[]).forEach(add));
     let dex=null,mons={};const mm=m=>{if(!m)return;let id,lv,rk,sh;if(Array.isArray(m)){id=m[1];lv=m[2];const x=m[7]||{};rk=x.rank;sh=x.shiny}else{id=m.id;lv=m.level;rk=m.rank;sh=m.shiny}if(!Number.isInteger(id))return;const o=mons[id];if(!o||(rk||0)*1000+(lv||0)>o[1]*1000+o[0])mons[id]=[lv||1,rk||0,sh?1:0]};(s.mons||[]).forEach(mm);((s.mz&&s.mz.m)||[]).forEach(mm);
@@ -3570,6 +3657,7 @@ function doImport(replace){const r=parseImport(paste.value);const ids=r&&r.ids;i
   if(replace)owned.clear();ids.forEach(i=>owned.add(i));saveOwned();
   if(r.dex){if(replace)dexc.clear();r.dex.forEach(i=>dexc.add(i));saveDex()}
   if(r.mons){if(replace)monsx={};Object.assign(monsx,r.mons);saveMons()}
+  if(r.mega){megaHave={g:new Set(r.mega.g),s:new Set(r.mega.s)};saveMega()}
   const known=ids.filter(i=>byId.has(i)).length;
   impmsg.textContent=`${ids.length} Pokémon lus, dont ${known} présents dans la tier list. Ta liste en compte maintenant ${owned.size}.`+(r.dex?` Pokédex : ${dexc.size} espèces capturées.`:' Pas de Pokédex dans ce texte : refais le favori pour l\'onglet « À capturer ».');renderView()}
 document.getElementById('bm').href='javascript:'+encodeURIComponent(BM);
@@ -3579,11 +3667,11 @@ document.getElementById('imp').onclick=()=>{impmsg.textContent='';dlg.showModal(
 document.getElementById('dlgx').onclick=()=>dlg.close();
 document.getElementById('doimp').onclick=()=>doImport(true);
 document.getElementById('doadd').onclick=()=>doImport(false);
-document.getElementById('doclr').onclick=()=>{owned.clear();saveOwned();dexc.clear();saveDex();monsx={};saveMons();impmsg.textContent='Ta liste est vide.';renderView()};
+document.getElementById('doclr').onclick=()=>{owned.clear();saveOwned();dexc.clear();saveDex();monsx={};saveMons();megaHave={g:new Set(),s:new Set()};saveMega();impmsg.textContent='Ta liste est vide.';renderView()};
 
-function renderView(){for(const v of ['tier','capture','boss'])document.getElementById('v-'+v).hidden=st.view!==v;tierctrl.hidden=st.view!=='tier';
+function renderView(){for(const v of ['tier','capture','boss','mega'])document.getElementById('v-'+v).hidden=st.view!==v;tierctrl.hidden=st.view!=='tier';
   tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.view===st.view));
-  writeHash();if(st.view==='tier'){renderBoard();renderZones();renderDex()}else if(st.view==='capture')renderCapture();else renderBoss()}
+  writeHash();if(st.view==='tier'){renderBoard();renderZones();renderDex()}else if(st.view==='capture')renderCapture();else if(st.view==='mega')renderMega();else renderBoss()}
 tabs.onclick=e=>{const b=e.target.closest('[data-view]');if(!b)return;st.view=b.dataset.view;renderView()};
 function all(){seg(act,ACT,'act',()=>{st.limit=60;all()});seg(rar,RAR.map(r=>[r[0],r[2]]),'rar',()=>{st.limit=60;all()});renderView()}
 document.getElementById('ft').innerHTML='<option value="0">Tous les types</option>'+TYPES.map(t=>`<option value="${t.id}">${t.name}</option>`).join('');
