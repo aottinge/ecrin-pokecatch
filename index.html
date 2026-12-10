@@ -223,7 +223,7 @@ textarea{width:100%;min-height:90px;font:14px ui-monospace,monospace;border-radi
 
 <div id="v-mega" hidden>
 <section class="band"><div class="wrap">
-  <div class="sec"><div><h2>Où trouver les Méga-Gemmes</h2><p class="note" style="margin:6px 0 0">Les 42 gemmes et toutes leurs sources, lues dans le code du jeu. Sauf l'histoire, toutes demandent d'avoir battu la Ligue de Kalos. La gemme normale et la gemme chromatique se comptent à part : une source qui donne une gemme a environ 10 % de chances de donner la version chromatique.</p></div><span class="note" id="mstat"></span></div>
+  <div class="sec"><div><h2>Où trouver les Méga-Gemmes</h2><p class="note" style="margin:6px 0 0">Les 42 gemmes et toutes leurs sources, lues dans le code du jeu. Sauf l'histoire, toutes demandent d'avoir battu la Ligue de Kalos. La gemme normale et la gemme chromatique se comptent à part : une source qui donne une gemme a environ 10 % de chances de donner la version chromatique. 🏅 indique le chapitre de l'histoire où se trouve le lieu : il porte le nom du badge qu'on gagne à la fin.</p></div><span class="note" id="mstat"></span></div>
   <div class="zf" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0">
     <input id="megq" type="search" placeholder="Chercher une gemme ou un Pokémon" style="flex:1;min-width:200px">
     <label id="mmissw" hidden style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="mmiss"> Seulement celles qui me manquent</label>
@@ -3574,41 +3574,41 @@ const GEMM={venusaurite:70031,'charizardite-x':70061,'charizardite-y':70062,blas
 const WHEN={day:'☀ de jour',night:'☾ de nuit',rain:'🌧 pluie',storm:'⛈ orage',blizzard:'❄ blizzard',gale:'🌬 bourrasque',snow:'🌨 neige',fog:'🌫 brouillard',sun:'☀ soleil ardent'};
 const MEGA_SRC=[
  // [méthode, gemmes, lieu, condition, taux, détail]
- ['story',['venusaurite','charizardite-x','charizardite-y','blastoisinite'],'Labo Platane (Kalos)','','100 %','Le professeur Platane donne la gemme du starter de Kanto choisi juste avant : Bulbizarre → Florizarrite, Salamèche → Dracaufite X ou Y au choix, Carapuce → Tortankite.'],
- ['story',['mawilite'],'Cave Connecterre (Kalos)','','100 %','Chapitre Palais Chaydeuvre : bats le Méga-Mysdibule calme, il laisse sa gemme (perdre contre lui compte comme une défaite).'],
- ['story',['lucarionite'],'Tour Maîtrise (Kalos)','','100 %','Offerte à la Tour Maîtrise, au chapitre du Badge Végétal.'],
- ['story',['tyranitarite'],'Route Victoire (Kalos)','','100 %','Bats le Méga-Tyranocif calme : il laisse sa gemme.'],
- ['wild',['venusaurite'],'Forêt de Jade (Kanto)','','1 %','Bulbizarre, Herbizarre ou Florizarre sauvage'],
- ['wild',['charizardite-x','charizardite-y'],'Route 3 ou Route 9 (Kanto)','night','1 %','Salamèche, Reptincel ou Dracaufeu sauvage ; X ou Y au hasard parmi celles qui te manquent'],
- ['wild',['blastoisinite'],'Route 1 ou Pont Pépite (Kanto)','rain','1 %','Carapuce, Carabaffe ou Tortank sauvage'],
- ['wild',['beedrillite'],'Forêt de Jade (Kanto)','day','1 %','Aspicot, Coconfort ou Dardargnan sauvage'],
- ['wild',['pinsirite'],'Parc Naturel (Johto) ou Parc Safari','day','3 %','Scarabrute sauvage'],
- ['wild',['scizorite'],'Parc Naturel (Johto)','day','3 %','Insécateur ou Cizayox sauvage'],
- ['wild',['heracronite'],'Route 33 ou Route 42 (Johto)','day','3 %','Scarhino sauvage'],
+ ['story',['venusaurite','charizardite-x','charizardite-y','blastoisinite'],'Labo Platane (Kalos)','','100 %','Le professeur Platane donne la gemme du starter de Kanto choisi juste avant : Bulbizarre → Florizarrite, Salamèche → Dracaufite X ou Y au choix, Carapuce → Tortankite.','Kalos : Illumis'],
+ ['story',['mawilite'],'Cave Connecterre (Kalos)','','100 %','Chapitre Palais Chaydeuvre : bats le Méga-Mysdibule calme, il laisse sa gemme (perdre contre lui compte comme une défaite).','Kalos : Palais Chaydeuvre'],
+ ['story',['lucarionite'],'Tour Maîtrise (Kalos)','','100 %','Offerte à la Tour Maîtrise, au chapitre du Badge Végétal.','Kalos : Badge Végétal'],
+ ['story',['tyranitarite'],'Route Victoire (Kalos)','','100 %','Bats le Méga-Tyranocif calme : il laisse sa gemme.','Kalos : Route Victoire'],
+ ['wild',['venusaurite'],'Forêt de Jade (Kanto)','','1 %','Bulbizarre, Herbizarre ou Florizarre sauvage','Kanto : Badge Roche (ou Badge Terre)'],
+ ['wild',['charizardite-x','charizardite-y'],'Route 3 ou Route 9 (Kanto)','night','1 %','Salamèche, Reptincel ou Dracaufeu sauvage ; X ou Y au hasard parmi celles qui te manquent','Kanto : Badge Cascade pour la Route 3, Badge Prisme pour la Route 9'],
+ ['wild',['blastoisinite'],'Route 1 ou Pont Pépite (Kanto)','rain','1 %','Carapuce, Carabaffe ou Tortank sauvage','Kanto : Badge Roche pour la Route 1, Badge Cascade pour le Pont Pépite'],
+ ['wild',['beedrillite'],'Forêt de Jade (Kanto)','day','1 %','Aspicot, Coconfort ou Dardargnan sauvage','Kanto : Badge Roche (ou Badge Terre)'],
+ ['wild',['pinsirite'],'Parc Naturel (Johto) ou Parc Safari','day','3 %','Scarabrute sauvage','Johto : Badge Brume pour le Parc Naturel ; Parc Safari dans Kanto : Badge Âme ou Hoenn : Mont Mémoria'],
+ ['wild',['scizorite'],'Parc Naturel (Johto)','day','3 %','Insécateur ou Cizayox sauvage','Johto : Badge Brume'],
+ ['wild',['heracronite'],'Route 33 ou Route 42 (Johto)','day','3 %','Scarhino sauvage','Johto : Badge Essaim pour la Route 33, Lac Colère pour la Route 42'],
  ['wild',['houndoominite'],'Partout','night','1,5 %','Malosse ou Démolosse sauvage'],
  ['wild',['tyranitarite'],'Partout','','3 %','Embrylex, Ymphect ou Tyranocif sauvage'],
- ['wild',['sceptilite'],'Route 101 ou Route 119 (Hoenn)','','1 %','Arcko, Massko ou Jungko sauvage'],
- ['wild',['blazikenite'],'Routes 102-103 (Hoenn)','night','1 %','Poussifeu, Galifeu ou Braségali sauvage'],
- ['wild',['swampertite'],'Route 104 (Hoenn)','rain','1 %','Gobou, Flobio ou Laggron sauvage'],
+ ['wild',['sceptilite'],'Route 101 ou Route 119 (Hoenn)','','1 %','Arcko, Massko ou Jungko sauvage','Hoenn : Badge Roche (Hoenn) pour la Route 101, Badge Plume pour la Route 119'],
+ ['wild',['blazikenite'],'Routes 102-103 (Hoenn)','night','1 %','Poussifeu, Galifeu ou Braségali sauvage','Hoenn : Badge Roche (Hoenn)'],
+ ['wild',['swampertite'],'Route 104 (Hoenn)','rain','1 %','Gobou, Flobio ou Laggron sauvage','Hoenn : Badge Roche (Hoenn) (ou Badge Balance)'],
  ['wild',['mawilite'],'Partout','','3 %','Mysdibule sauvage'],
- ['wild',['aggronite'],'Grotte Granite (Hoenn)','','1 %','Galekid, Galegon ou Galeking sauvage'],
- ['wild',['lopunnite'],'Square Paisible ou Pré de Floraville (Sinnoh)','','1 %','Laporeille ou Lockpin sauvage'],
- ['raid',['slowbronite'],'Route 12-13 (Kanto)','rain','3 %','Chapitre du Badge Âme'],
- ['raid',['gyaradosite'],'Lac Colère (Johto)','storm','3 %','Chapitre du Lac Colère'],
- ['raid',['absolite'],'Route 120 (Hoenn)','storm','3 %','Chapitre du Badge Plume'],
- ['raid',['abomasite'],'Route 216 ou 217 (Sinnoh)','blizzard','3 %','Chapitre du Badge Glaçon'],
- ['raid',['pidgeotite'],'Route 1 ou 2 (Kanto)','gale','3 %','Chapitre du Badge Roche'],
- ['raid',['manectite'],'Route 110 (Hoenn)','storm','3 %','Chapitre du Badge Dynamo'],
- ['raid',['altarianite'],'Route 114 (Hoenn)','gale','3 %','Chapitre du Mont Chimnée'],
- ['raid',['glalitite'],'Sommet du Mont Mémoria (Hoenn)','snow','3 %','Chapitre du Mont Mémoria'],
- ['raid',['sharpedonite'],'Route 124 (Hoenn)','rain','3 %','Chapitre du Badge Esprit'],
- ['raid',['lucarionite'],'Tour Maîtrise (Kalos)','','100 %','Contre Cornélia, chapitre du Badge Végétal. Raid toujours chromatique : donne la Lucarite chromatique.'],
- ['spot',['gengarite'],'Tour Pokémon (Kanto)','','1 %','Avec Ectoplasma dans ton équipe'],
- ['spot',['ampharosite'],'Phare d\'Oliville (Johto)','','1 %','Avec Pharamp dans ton équipe'],
- ['spot',['medichamite'],'Sommet du Mont Mémoria (Hoenn)','fog','1 %','Avec Charmina dans ton équipe'],
- ['spot',['cameruptite'],'Route 112 (Hoenn)','sun','1 %','Avec Camérupt dans ton équipe'],
- ['spot',['banettite'],'Sommet du Mont Mémoria (Hoenn)','night','1 %','Avec Branette dans ton équipe'],
- ['spot',['galladite'],'Route 209 (Sinnoh)','','1 %','Avec Gallame et Gardevoir dans ton équipe'],
+ ['wild',['aggronite'],'Grotte Granite (Hoenn)','','1 %','Galekid, Galegon ou Galeking sauvage','Hoenn : Badge Poing'],
+ ['wild',['lopunnite'],'Square Paisible ou Pré de Floraville (Sinnoh)','','1 %','Laporeille ou Lockpin sauvage','Sinnoh : Badge Forêt pour le Pré de Floraville, Badge Fantôme pour le Square Paisible'],
+ ['raid',['slowbronite'],'Route 12-13 (Kanto)','rain','3 %','Chapitre du Badge Âme','Kanto : Badge Âme'],
+ ['raid',['gyaradosite'],'Lac Colère (Johto)','storm','3 %','Chapitre du Lac Colère','Johto : Lac Colère'],
+ ['raid',['absolite'],'Route 120 (Hoenn)','storm','3 %','Chapitre du Badge Plume','Hoenn : Badge Plume'],
+ ['raid',['abomasite'],'Route 216 ou 217 (Sinnoh)','blizzard','3 %','Chapitre du Badge Glaçon','Sinnoh : Badge Glaçon'],
+ ['raid',['pidgeotite'],'Route 1 ou 2 (Kanto)','gale','3 %','Chapitre du Badge Roche','Kanto : Badge Roche (Route 1 aussi dans Badge Terre)'],
+ ['raid',['manectite'],'Route 110 (Hoenn)','storm','3 %','Chapitre du Badge Dynamo','Hoenn : Badge Dynamo'],
+ ['raid',['altarianite'],'Route 114 (Hoenn)','gale','3 %','Chapitre du Mont Chimnée','Hoenn : Mont Chimnée'],
+ ['raid',['glalitite'],'Sommet du Mont Mémoria (Hoenn)','snow','3 %','Chapitre du Mont Mémoria','Hoenn : Mont Mémoria'],
+ ['raid',['sharpedonite'],'Route 124 (Hoenn)','rain','3 %','Chapitre du Badge Esprit','Hoenn : Badge Esprit'],
+ ['raid',['lucarionite'],'Tour Maîtrise (Kalos)','','100 %','Contre Cornélia, chapitre du Badge Végétal. Raid toujours chromatique : donne la Lucarite chromatique.','Kalos : Badge Végétal'],
+ ['spot',['gengarite'],'Tour Pokémon (Kanto)','','1 %','Avec Ectoplasma dans ton équipe','Kanto : Badge Âme'],
+ ['spot',['ampharosite'],'Phare d\'Oliville (Johto)','','1 %','Avec Pharamp dans ton équipe','Johto : Badge Minéral'],
+ ['spot',['medichamite'],'Sommet du Mont Mémoria (Hoenn)','fog','1 %','Avec Charmina dans ton équipe','Hoenn : Mont Mémoria'],
+ ['spot',['cameruptite'],'Route 112 (Hoenn)','sun','1 %','Avec Camérupt dans ton équipe','Hoenn : Badge Chaleur'],
+ ['spot',['banettite'],'Sommet du Mont Mémoria (Hoenn)','night','1 %','Avec Branette dans ton équipe','Hoenn : Mont Mémoria'],
+ ['spot',['galladite'],'Route 209 (Sinnoh)','','1 %','Avec Gallame et Gardevoir dans ton équipe','Sinnoh : Badge Pavé'],
  ['goal',['gardevoirite'],'Souterrain','','100 %','Monte un Gardevoir au rang élite V (un chromatique pour la version chroma)'],
  ['goal',['salamencite'],'Souterrain','','100 %','Monte un Drattak au rang élite V (un chromatique pour la version chroma)'],
  ['goal',['garchompite'],'Souterrain','','100 %','Monte un Carchacrok au rang élite V (un chromatique pour la version chroma)'],
@@ -3633,8 +3633,8 @@ function renderMega(){const known=megaHave.g.size+megaHave.s.size>0;
   const badge=k=>known?`${megaHave.g.has(k)?'<span class="tag" style="background:var(--ruby);color:#fff">obtenue</span>':''}${megaHave.s.has(k)?'<span class="tag">✨ chroma obtenue</span>':''}`:'';
   const sec=Object.entries(MEGA_METH).filter(([k])=>!mf.m||mf.m===k).map(([k,[ic,ti,txt]])=>{
     const rows=MEGA_SRC.filter(r=>r[0]===k&&r[1].some(okGem));if(!rows.length)return'';
-    return `<div class="zone" style="grid-column:1/-1"><h3>${ic} ${ti}</h3><p class="note" style="margin:0 0 10px">${txt}</p><div class="team">${rows.map(([,gs,at,wh,rate,det])=>{const g0=gs.filter(okGem),p=byId.get(GEMM[g0[0]]);
-      return `<div class="mc">${p?gem(p):''}<div><b>${g0.map(g=>esc(GEMN[g])).join(' / ')}</b><span class="w">${g0.map(g=>esc((byId.get(GEMM[g])||{}).name||'')).join(' / ')}${badge(g0[0])}</span><span class="w"><b style="display:inline">${esc(at)}</b>${wh?' · '+WHEN[wh]:''}</span><span class="w">${esc(det)}</span></div><span class="num" style="font:700 16px Sora,sans-serif;color:var(--ruby)">${rate}</span></div>`}).join('')}</div></div>`}).join('');
+    return `<div class="zone" style="grid-column:1/-1"><h3>${ic} ${ti}</h3><p class="note" style="margin:0 0 10px">${txt}</p><div class="team">${rows.map(([,gs,at,wh,rate,det,ch])=>{const g0=gs.filter(okGem),p=byId.get(GEMM[g0[0]]);
+      return `<div class="mc">${p?gem(p):''}<div><b>${g0.map(g=>esc(GEMN[g])).join(' / ')}</b><span class="w">${g0.map(g=>esc((byId.get(GEMM[g])||{}).name||'')).join(' / ')}${badge(g0[0])}</span><span class="w"><b style="display:inline">${esc(at)}</b>${wh?' · '+WHEN[wh]:''}</span><span class="w">${esc(det)}</span>${ch?`<span class="w">🏅 Chapitre ${esc(ch)}</span>`:''}</div><span class="num" style="font:700 16px Sora,sans-serif;color:var(--ruby)">${rate}</span></div>`}).join('')}</div></div>`}).join('');
   megalist.innerHTML=sec||'<p class="note">Aucune gemme avec ces filtres.</p>';
   const nGot=known?Object.keys(GEMN).filter(k=>megaHave.g.has(k)).length:0;
   mstat.textContent=known?`${nGot} / 42 gemmes normales · ${Object.keys(GEMN).filter(k=>megaHave.s.has(k)).length} / 42 chromatiques`:'42 Méga-Gemmes';
