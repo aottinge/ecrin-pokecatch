@@ -1,0 +1,13 @@
+# Écrin PokéCatch
+
+Tier list des gemmes pour le jeu web [PokéCatch Online](https://pokecatch-online.app/) : pour chaque rareté de gemme et chaque contenu (Boss, Souterrain, Tour), les quatre meilleurs Pokémon de chaque type, rangés de S à C.
+
+- Tier list filtrable par contenu et rareté (le lien garde le filtre, ex. `#underground-rare`)
+- Équipes conseillées pour les 6 zones du Souterrain
+- Pokédex avec recherche, filtres et tri
+- Fiche de chaque Pokémon : scores, rang, zones, statistiques
+- « Mes Pokémon » : import de sa collection depuis le jeu grâce à un favori, sans mot de passe
+
+Site statique : tout tient dans `index.html`. Les sprites sont chargés depuis le serveur de PokéCatch.
+
+Projet de fan, non officiel.
