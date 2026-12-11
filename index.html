@@ -238,7 +238,7 @@ textarea{width:100%;min-height:90px;font:14px ui-monospace,monospace;border-radi
 </div>
 <div id="v-boss" hidden>
 <section class="band"><div class="wrap">
-  <div class="sec"><div><h2>Choisis le boss</h2><p class="note" style="margin:6px 0 0">Boss Pokébloc, légendaires (normal, Élite I à V et Élite ✦ chromatique), méga légendaires, Arceus et raids.</p></div>
+  <div class="sec"><div><h2>Choisis le boss</h2><p class="note" style="margin:6px 0 0">Boss Pokébloc, légendaires (normal, Élite I à V et Élite ✦ chromatique), méga légendaires, Arceus, raids et Ligues Élite.</p></div>
     <label class="f" id="botherw" style="display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)">Boss du raid (n'importe quel Pokémon)<select id="bother"></select></label></div>
   <div class="pills" id="bcat" role="group" aria-label="Type de boss"></div>
   <div id="bosses"></div>
@@ -3175,8 +3175,8 @@ let dexc=new Set();try{dexc=new Set(JSON.parse(localStorage.getItem('ecrin-dex')
 const saveDex=()=>{try{localStorage.setItem('ecrin-dex',JSON.stringify([...dexc]))}catch(e){}};
 let monsx={};try{monsx=JSON.parse(localStorage.getItem('ecrin-mons')||'{}')}catch(e){}
 const saveMons=()=>{try{localStorage.setItem('ecrin-mons',JSON.stringify(monsx))}catch(e){}};
-function readHash(){const h=location.hash.slice(1).split('-');if(h[0]==='mega'){st.view='mega';return}if(h[0]==='capture'||h[0]==='boss'){st.view=h[0];if(h[0]==='boss'){if(h[1]==='raid'&&byId.has(+h[2])){st.boss=+h[2];st.bcat='raid';st.btier=0}else if(byId.has(+h[1])){st.boss=+h[1];st.bcat=catOf(st.boss);st.btier=Math.min(6,Math.max(0,+h[2]||0))}}return}st.view='tier';if(ACT.some(a=>a[0]===h[0]))st.act=h[0];if(RAR.some(r=>r[1]===h[1]))st.rar=RAR.find(r=>r[1]===h[1])[0]}
-function writeHash(){const h=st.view==='mega'?'mega':st.view==='capture'?'capture':st.view==='boss'?(st.bcat==='raid'?'boss-raid-'+st.boss:'boss-'+st.boss+(st.btier?'-'+st.btier:'')):st.act+'-'+RAR.find(r=>r[0]===st.rar)[1];if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h)}
+function readHash(){const h=location.hash.slice(1).split('-');if(h[0]==='mega'){st.view='mega';return}if(h[0]==='capture'||h[0]==='boss'){st.view=h[0];if(h[0]==='boss'){if(h[1]==='ligue'){st.bcat='league';st.lreg=h[2]||'kanto';st.ltier=+h[3]||1}else if(h[1]==='raid'&&byId.has(+h[2])){st.boss=+h[2];st.bcat='raid';st.btier=0}else if(byId.has(+h[1])){st.boss=+h[1];st.bcat=catOf(st.boss);st.btier=Math.min(6,Math.max(0,+h[2]||0))}}return}st.view='tier';if(ACT.some(a=>a[0]===h[0]))st.act=h[0];if(RAR.some(r=>r[1]===h[1]))st.rar=RAR.find(r=>r[1]===h[1])[0]}
+function writeHash(){const h=st.view==='mega'?'mega':st.view==='capture'?'capture':st.view==='boss'?(st.bcat==='league'?'boss-ligue-'+(st.lreg||'kanto')+'-'+(st.ltier||1):st.bcat==='raid'?'boss-raid-'+st.boss:'boss-'+st.boss+(st.btier?'-'+st.btier:'')):st.act+'-'+RAR.find(r=>r[0]===st.rar)[1];if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h)}
 
 const gem=(p,size)=>{const a=T.get(p.slots[0]).color,b=p.slots[1]?T.get(p.slots[1]).color:null;
   return `<span class="pic"><svg viewBox="0 0 40 40" style="color:${a};--c2:${b||a}" aria-hidden="true"><use href="#${b?'g2':'g'}"/></svg><img src="${SPR}${p.id}.png" alt="" loading="lazy" decoding="async"></span>`};
@@ -3571,10 +3571,70 @@ function cTeam(c,size,legCap=Infinity){const sc=X=>{const s=X.map(a=>a.dot).sort
   const Ne=[],Ba=c.slice();while(Ne.length<size&&Ba.length){let bi=-1,bv=-Infinity;const cap=Ne.filter(x=>x.legend).length>=legCap;
     Ba.forEach((x,k)=>{if(cap&&x.legend)return;const v=sc([...Ne,x]);if(v>bv){bv=v;bi=k}});if(bi<0)break;Ne.push(Ba.splice(bi,1)[0])}
   return Ne}
+
+/* Ligues Élite : Conseil 4 + Maître au Nv. 100 (STORY.CHAPTERS du jeu), équipe auto = moyenne de counterParts sur toutes les espèces adverses */
+const LGRAW=`kanto|Olga|ice|87,91,73,80,124,131|0
+kanto|Aldo|fighting|95,107,57,106,95,68|0
+kanto|Agatha|ghost|94,42,110,93,24,94|0
+kanto|Peter|dragon|130,148,117,148,142,149|0
+kanto|Blue|normal|18,65,112,103,59,9|1
+johto|Clément|psychic|178,203,124,103,80,178|0
+johto|Koga|poison|168,49,73,205,89,169|0
+johto|Aldo|fighting|237,106,107,95,214,68|0
+johto|Marion|dark|197,45,215,198,94,229|0
+johto|Peter|dragon|130,149,149,142,6,149|1
+hoenn|Damien|dark|262,275,332,342,302,359|0
+hoenn|Spectra|ghost|356,354,302,355,354,356|0
+hoenn|Glacia|ice|364,362,364,362,365,365|0
+hoenn|Aragon|dragon|372,334,330,230,330,373|0
+hoenn|Pierre Rochard|steel|227,344,306,346,348,376|1
+sinnoh|Aaron|bug|269,267,416,214,452|0
+sinnoh|Terry|ground|340,472,76,464,450|0
+sinnoh|Adrien|fire|229,136,78,392,467|0
+sinnoh|Lucio|psychic|122,203,308,65,437|0
+sinnoh|Cynthia|dragon|442,407,468,448,350,445|1
+unova|Anis|ghost|563,593,623,609|0
+unova|Pieris|dark|560,510,553,625|0
+unova|Percila|psychic|579,518,561,576|0
+unova|Kunz|fighting|538,539,534,620|0
+unova|N|dragon|565,584,567,571,601,643|0
+unova|Ghetis|dark|563,626,537,625,604,635|1
+kalos|Malva|fire|668,324,609,663,72291|0
+kalos|Narcisse|water|693,130,121,689,72601|0
+kalos|Thyméo|steel|707,476,227,681,72121|0
+kalos|Dracéna|dragon|691,621,330,715,73341|0
+kalos|Dianthéa|fairy|701,697,699,711,706,72821|1`;
+const LEAGUES=LGRAW.split('\n').map(l=>{const f=l.split('|');return{reg:f[0],leader:f[1],type:f[2],team:f[3].split(',').map(Number),champ:f[4]==='1'}});
+const LREGS=['kanto','johto','hoenn','sinnoh','unova','kalos'];
+const lgFoes=reg=>[...new Set(LEAGUES.filter(l=>l.reg===reg).flatMap(l=>l.team))].filter(id=>byId.has(id));
+function renderLeague(pool){const reg=LREGS.includes(st.lreg)?st.lreg:'kanto';st.lreg=reg;const tier=Math.min(5,Math.max(1,st.ltier||1));st.ltier=tier;
+  const own=bf.own&&Object.keys(monsx).length>0;
+  bosses.innerHTML=`<div class="pills" role="group" aria-label="Région">${LREGS.map(r=>`<button type="button" data-lreg="${r}" aria-pressed="${r===reg}">${REGN[r]}</button>`).join('')}</div>`;
+  btier.hidden=false;btier.innerHTML=[1,2,3,4,5].map(i=>`<button type="button" data-ltier="${i}" aria-pressed="${i===tier}">${TIERN[i]}</button>`).join('');
+  const mem=LEAGUES.filter(l=>l.reg===reg),ids=lgFoes(reg),foes=ids.map(id=>cmon(byId.get(id),{level:100}));
+  const typeName=k=>{const x=TYPES.find(t=>t.key===k||t.en===k);return x?x.name:k};
+  /* candidats : une seule fois chaque espèce (comme le jeu en Ligue Élite) */
+  const raw=candMons(pool,bf.own,bf.minr||0).map(m=>{let v=0;for(const f of foes)v+=cParts(m,f).value;return{m,uid:m.id,value:v/Math.max(1,foes.length),dot:0,para:0,legend:LEGS.has(m.id),sp:m.p.base}}).sort((a,b)=>b.value-a.value);
+  const seen=new Set(),cands=raw.filter(x=>!seen.has(x.sp)&&seen.add(x.sp));
+  const team=cTeam(cands,6,1),inT=new Set(team.map(x=>x.uid));
+  const bench=cands.filter(x=>!inT.has(x.uid)&&!(x.legend&&team.some(t=>t.legend))).slice(0,6);
+  const top=Math.max(1,...cands.map(x=>x.value));
+  const vsLeader=l=>{const fs=l.team.filter(id=>byId.has(id)).map(id=>cmon(byId.get(id),{level:100}));return team.map(x=>({x,v:fs.reduce((a,f)=>a+cParts(x.m,f).value,0)})).sort((a,b)=>b.v-a.v).slice(0,2).map(o=>o.x.m.p.name)};
+  bdetail.innerHTML=`<div class="bcard"><div style="width:100%"><h2 style="font-size:28px">Ligue de ${REGN[reg]} <small style="font-size:16px;color:var(--mute)">${TIERN[tier]}</small></h2>
+    <div class="chips"><span class="tag">Conseil 4 puis Maître · Nv. 100 · rang ${roman(tier)}</span><span class="tag">équipe de 6 · 1 légendaire max · 1 seule fois chaque espèce</span><span class="tag">soins entre chaque salle</span></div>
+    ${mem.map(l=>`<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0"><b style="min-width:150px">${l.champ?'👑 ':''}${esc(l.leader)} <span class="tag">${esc(typeName(l.type))}</span></b><span>${l.team.filter(id=>byId.has(id)).map(id=>`<button type="button" data-id="${id}" title="${esc(byId.get(id).name)}" style="border:0;background:none;padding:0;cursor:pointer">${gem(byId.get(id))}</button>`).join('')}</span>${team.length?`<span class="note" style="margin:0">Tes meilleurs ici : ${vsLeader(l).map(esc).join(', ')}</span>`:''}</div>`).join('')}</div></div>`;
+  bres.innerHTML='';
+  const row=(x,i)=>{const m=x.m,p=m.p,o=monsx[p.id];let best=null,bv=0;for(const f of foes){const mv=Hn(asDitto(m,f),f);if(!mv)continue;const v=Ra(m,f);if(v>bv){bv=v;best=mv}}
+    return `<button type="button" class="tm${owned.has(p.id)?' own':''}" data-id="${p.id}"><em>${i+1}</em>${gem(p)}<div><b>${esc(p.name)}${x.legend?' <span class="tag">légendaire</span>':''}</b><span class="w">${best?`${esc(best.name)} · ${T.get(best.type).name}`:'pas d\'attaque utile'}${own&&o?` · Nv. ${o[0]}${o[1]?' · rang '+roman(o[1]):''}${o[2]?' · chroma':''}`:''}</span></div><span class="num" style="font:700 18px Sora,sans-serif">${Math.max(1,Math.round(x.value/top*100))}</span></button>`};
+  bteam.innerHTML=team.map(row).join('')||'<p class="note">Aucun Pokémon avec ces filtres. Décoche « Seulement mes Pokémon », baisse le rang minimum ou ajoute des raretés.</p>';
+  balt.innerHTML=bench.map((x,i)=>row(x,i+team.length)).join('');
+  bstat.textContent=`${team.length} / 6 · ${cands.length} candidats`;
+  bnote.textContent=`Même calcul que le bouton d'équipe du jeu pour la Ligue Élite : pour chaque Pokémon, les dégâts de sa meilleure attaque multipliés par ses PV, divisés par ce que l'adversaire lui inflige, en moyenne sur les ${foes.length} espèces du Conseil 4 et du Maître de ${REGN[reg]}. Le jeu ne tient pas compte du palier pour ce choix, l'équipe conseillée est donc la même de l'Élite I à l'Élite V ; seuls les adversaires deviennent plus forts (×1,15 sur leurs stats par rang). Un seul légendaire et une seule fois chaque espèce, comme l'impose le jeu. ${own?'Niveau, rang et chromatique de tes Pokémon importés pris en compte'+(bf.minr?`, seulement ceux de rang ${roman(bf.minr)} ou plus`:'')+'.':'Pokémon supposés niveau 100, rang 0 : coche « Seulement mes Pokémon » après avoir importé ta collection.'}`;
+  count.textContent=`Ligue de ${REGN[reg]} · ${TIERN[tier]}`;writeHash()}
 const cBoss=(p,o={})=>cmon(p,{level:100,rank:o.elite||0,elite:o.elite||0,boss:o.boss!==false});
 let bf={rar:['c','u','r','m','l'],own:null,fin:true,mega:false,taste:'atk',minr:0};try{Object.assign(bf,JSON.parse(localStorage.getItem('ecrin-bf')||'{}'))}catch(e){}
 const saveBf=()=>{try{localStorage.setItem('ecrin-bf',JSON.stringify(bf))}catch(e){}};
-const BCAT=[['bloc','Pokébloc'],['legend','Légendaires'],['mega','Méga légendaires'],['arceus','Arceus'],['raid','Raids']];
+const BCAT=[['bloc','Pokébloc'],['legend','Légendaires'],['mega','Méga légendaires'],['arceus','Arceus'],['raid','Raids'],['league','Ligues Élite']];
 const REGN={kanto:'Kanto',johto:'Johto',hoenn:'Hoenn',sinnoh:'Sinnoh',unova:'Unys',kalos:'Kalos'};
 const TIERN=['Normal','Élite I','Élite II','Élite III','Élite IV','Élite V','Élite ✦ chroma'];
 function catOf(id){if(BOSSES[id])return'bloc';const z=ZBY.get(id)||zoneOfId(id);if(z&&ZBY.get(id)||z&&z.forms.includes(id))return z.kind==='M'?'mega':z.kind==='A'?'arceus':'legend';return'raid'}
@@ -3583,20 +3643,22 @@ bminr.innerHTML=minrOpts;zminr.innerHTML=minrOpts;
 bother.innerHTML='<option value="">Choisir…</option>'+P.slice().sort((a,b)=>a.name.localeCompare(b.name,'fr')).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
 btaste.innerHTML=TASTE.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');btaste.oninput=()=>{bf.taste=btaste.value;saveBf();renderBoss()};
 bother.oninput=()=>{if(bother.value){st.boss=+bother.value;st.bcat='raid';renderView()}};
-bosses.onclick=e=>{const b=e.target.closest('[data-boss]');if(b){st.boss=+b.dataset.boss;st.bcat=catOf(st.boss);if(!ZBY.get(st.boss)&&!zoneOfId(st.boss))st.btier=0;renderView()}};
-bcat.onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;const c=b.dataset.cat;if(c===st.bcat)return;st.bcat=c;
+bosses.onclick=e=>{const lr=e.target.closest('[data-lreg]');if(lr){st.lreg=lr.dataset.lreg;renderView();return}const b=e.target.closest('[data-boss]');if(b){st.boss=+b.dataset.boss;st.bcat=catOf(st.boss);if(!ZBY.get(st.boss)&&!zoneOfId(st.boss))st.btier=0;renderView()}};
+bcat.onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;const c=b.dataset.cat;if(c===st.bcat)return;st.bcat=c;if(c==='league'){renderView();return}
   st.boss=c==='bloc'?143:c==='legend'?150:c==='mega'?71501:c==='arceus'?493:(st.bcat==='raid'&&!ZBY.get(st.boss)?st.boss:248);renderView()};
-btier.onclick=e=>{const b=e.target.closest('[data-tier]');if(b){st.btier=+b.dataset.tier;renderView()}};
+btier.onclick=e=>{const lt=e.target.closest('[data-ltier]');if(lt){st.ltier=+lt.dataset.ltier;renderView();return}const b=e.target.closest('[data-tier]');if(b){st.btier=+b.dataset.tier;renderView()}};
 document.getElementById('bfil').addEventListener('change',e=>{const c=e.target;if(c.id==='btaste')return;if(c.dataset.br){bf.rar=c.checked?[...new Set([...bf.rar,c.dataset.br])]:bf.rar.filter(r=>r!==c.dataset.br)}
   else if(c.id==='bown')bf.own=c.checked;else if(c.id==='bfin')bf.fin=c.checked;else if(c.id==='bmega')bf.mega=c.checked;else if(c.id==='bminr')bf.minr=+c.value;saveBf();renderBoss()});
 function bossPlan(b){const fixed=BOSSES[b.id];const moves=fixed?fixed.map(k=>({k,n:MV[k][0],t:MV[k][1]})):b.slots.map(t=>({k:'stab'+t,n:'Attaques '+T.get(t).name,t}));return{fixed:!!fixed,moves,size:fixed?10:6}}
 /* candidats : Pokémon filtrés, avec niveau et rang élite importés si « mes Pokémon » */
 function candMons(pool,own,minr){const out=[];for(const p of pool){const o=own&&monsx[p.id];if(own&&minr&&(!o||(o[1]||0)<minr))continue;out.push(cmon(p,o?{level:o[0],rank:o[1],shiny:o[2]}:{}))}return out}
 function bossBtn(id,lab){const p=byId.get(id);return `<button type="button" data-boss="${id}" aria-pressed="${id===st.boss}">${gem(p)}${esc(lab||p.name)}</button>`}
-function renderBoss(){if(!st.bcat)st.bcat=catOf(st.boss);if(st.bcat!=='raid'&&catOf(st.boss)!==st.bcat)st.bcat=catOf(st.boss);
+function renderBoss(){if(!st.bcat)st.bcat=catOf(st.boss);if(st.bcat!=='raid'&&st.bcat!=='league'&&catOf(st.boss)!==st.bcat)st.bcat=catOf(st.boss);
   if(bf.own===null)bf.own=owned.size>0;
   bcat.innerHTML=BCAT.map(([k,n])=>`<button type="button" data-cat="${k}" aria-pressed="${k===st.bcat}">${n}</button>`).join('');
   botherw.hidden=st.bcat!=='raid';
+  if(st.bcat==='league'){const pool=P.filter(p=>bf.rar.includes(p.rar)&&(!bf.own||owned.has(p.id))&&(!bf.fin||p.fin)&&(!bf.mega||p.rar!=='m'));btastew.hidden=true;bminr.value=String(bf.minr||0);bother.value='';renderLeague(pool);
+    brar.innerHTML=RAR.map(r=>`<label><input type="checkbox" data-br="${r[0]}"${bf.rar.includes(r[0])?' checked':''}> ${r[2]}</label>`).join('');bown.checked=bf.own;bfin.checked=bf.fin;bmega.checked=bf.mega;return}
   const b=byId.get(st.boss)||byId.get(143);
   if(st.bcat==='bloc')bosses.innerHTML=`<div class="bosses">${Object.keys(BOSSES).map(id=>bossBtn(+id)).join('')}</div>`;
   else if(st.bcat==='legend'){const g=new Map();for(const z of ZN.filter(z=>z.kind==='L'||z.kind==='R')){const r=z.region;if(!g.has(r))g.set(r,[]);g.get(r).push(z)}
