@@ -1,0 +1,1 @@
+chrome.storage.local.get('ecrin',r=>{const d=r.ecrin;if(!d)return;const t=new Date(d.at);document.getElementById('st').textContent=d.n+' Pokémon et '+d.dex+' espèces du Pokédex, mis à jour le '+t.toLocaleDateString('fr-FR')+' à '+t.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'.'})

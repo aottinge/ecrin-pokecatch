@@ -270,6 +270,9 @@ textarea{width:100%;min-height:90px;font:14px ui-monospace,monospace;border-radi
 <dialog id="dlg" aria-labelledby="dlgt">
   <h2 id="dlgt" style="font-size:26px">Importer ma collection</h2>
   <p class="note" style="margin:8px 0 0">Ton mot de passe ne quitte jamais PokéCatch : le bouton lit seulement la sauvegarde que le jeu garde dans ton navigateur.</p>
+  <p class="note" style="margin:8px 0 0"><b>Le plus simple :</b> installe l'<a href="extension.zip" download>extension Chrome</a> (dézippe-la, va sur <code>chrome://extensions</code>, active le « Mode développeur », puis « Charger l'extension non empaquetée » et choisis le dossier). Ensuite, ta collection se met à jour toute seule dès que tu joues à PokéCatch puis reviens ici.</p>
+  <p class="msg" id="extst" role="status"></p>
+  <p class="note" style="margin:8px 0 0">Sans extension :</p>
   <ol>
     <li>Glisse ce bouton dans ta barre de favoris : <a class="bm" id="bm" href="#">Copier mes Pokémon</a> <button type="button" class="btn" id="bmcopy" style="min-height:36px">ou copier son code</button></li>
     <li>Ouvre <a href="https://pokecatch-online.app/" target="_blank" rel="noopener">PokéCatch</a>, connecte-toi et attends que ta partie soit chargée.</li>
@@ -3751,6 +3754,12 @@ function doImport(replace){const r=parseImport(paste.value);const ids=r&&r.ids;i
   if(r.mega){megaHave={g:new Set(r.mega.g),s:new Set(r.mega.s)};saveMega()}
   const known=ids.filter(i=>byId.has(i)).length;
   impmsg.textContent=`${ids.length} Pokémon lus, dont ${known} présents dans la tier list. Ta liste en compte maintenant ${owned.size}.`+(r.dex?` Pokédex : ${dexc.size} espèces capturées.`:' Pas de Pokédex dans ce texte : refais le favori pour l\'onglet « À capturer ».');renderView()}
+window.addEventListener('message',e=>{const d=e.data;if(e.source!==window||!d||d.ecrinExt!=='sync'||typeof d.txt!=='string')return;
+  const at=+d.at||0,prev=+localStorage.getItem('ecrin-extat')||0,t=new Date(at);
+  const when=t.toLocaleDateString('fr-FR')+' à '+t.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  if(at>prev){const keep=paste.value;paste.value=d.txt;doImport(true);paste.value=keep;localStorage.setItem('ecrin-extat',String(at))}
+  document.getElementById('extst').textContent='Extension active : collection synchronisée avec ta partie du '+when+'.'});
+window.postMessage({ecrinExt:'hello'},location.origin);
 document.getElementById('bm').href='javascript:'+encodeURIComponent(BM);
 document.getElementById('bm').onclick=e=>{e.preventDefault();impmsg.textContent='Glisse ce bouton dans ta barre de favoris au lieu de cliquer dessus.'};
 document.getElementById('bmcopy').onclick=async()=>{try{await navigator.clipboard.writeText('javascript:'+BM);impmsg.textContent='Code copié : crée un favori et colle-le comme adresse.'}catch(e){paste.value='javascript:'+BM;impmsg.textContent='Copie le code affiché dans la zone de texte, puis vide-la.'}};

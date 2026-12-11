@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Écrin PokéCatch – synchro",
+  "version": "1.0",
+  "description": "Met à jour automatiquement ta collection PokéCatch sur Écrin PokéCatch. Lecture seule, aucun mot de passe.",
+  "permissions": ["storage"],
+  "action": {"default_popup": "popup.html", "default_title": "Écrin PokéCatch"},
+  "icons": {"128": "icon128.png"},
+  "content_scripts": [
+    {"matches": ["https://pokecatch-online.app/*"], "js": ["game.js"], "run_at": "document_idle"},
+    {"matches": ["https://aottinge.github.io/ecrin-pokecatch/*"], "js": ["site.js"], "run_at": "document_idle"}
+  ]
+}
