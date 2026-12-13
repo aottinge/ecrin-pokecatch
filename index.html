@@ -3206,7 +3206,7 @@ function renderZones(){zonesec.hidden=st.act!=='underground';if(zonesec.hidden)r
   const best=new Map();for(const p of pool){const s=best.get(p.base)||[];p.zones.forEach((v,z)=>{if(!s[z]||v>s[z].v)s[z]={p,v}});best.set(p.base,s)}
   const cand=[];for(const [sp,arr] of best)arr.forEach((c,z)=>cand.push({sp,z,...c}));
   cand.sort((a,b)=>b.v-a.v);const used=new Set(),teams=ZONES.map(()=>[]);
-  for(const c of cand){if(used.has(c.sp)||teams[c.z].length>=10)continue;teams[c.z].push(c);used.add(c.sp)}
+  for(const c of cand){if(used.has(c.sp)||teams[c.z].length>=10||isLeg(c.p)&&teams[c.z].some(x=>isLeg(x.p)))continue;teams[c.z].push(c);used.add(c.sp)}
   const total=teams.flat().reduce((s,c)=>s+c.v,0);
   zones.innerHTML=teams.map((tm,z)=>`<div class="zone"><h3>Zone ${z+1}</h3><div class="chips">${ZONES[z].map(id=>`<span class="chip" style="--c:${T.get(id).color}">${T.get(id).name}</span>`).join('')}</div>
     <ol>${tm.map((c,i)=>`<li${owned.has(c.p.id)?' class="own"':''}><button type="button" data-id="${c.p.id}"><em>${i+1}</em>${gem(c.p)}<span>${esc(c.p.name)}</span><span class="num">${fmt.format(c.v)}</span></button><button type="button" class="hide" data-hide="${c.p.id}" aria-label="Masquer ${esc(c.p.name)}">×</button></li>`).join('')||'<li class="empty">Aucun candidat avec ces filtres</li>'}</ol></div>`).join('')
@@ -3223,13 +3223,13 @@ function renderZonesGame(pool){const own=zf.own&&Object.keys(monsx).length>0;
     V=mons.map(m=>foes.map(F=>F.reduce((a,f)=>a+cParts(m,f).value,0)/F.length));zgCache.clear();zgCache.set(key,V)}
   const cand=[];mons.forEach((m,i)=>V[i].forEach((v,z)=>cand.push({m,z,v})));cand.sort((a,b)=>b.v-a.v);
   const used=new Set(),teams=ZONES.map(()=>[]),tops0=ZONES.map((_,z)=>Math.max(1e-9,...cand.filter(c=>c.z===z).slice(0,1).map(c=>c.v)));
-  for(let r=0;r<3;r++){const done=new Set();for(;;){let bc=null;for(const c of cand){if(used.has(c.m.id)||done.has(c.z))continue;if(!bc||c.v/tops0[c.z]>bc.v/tops0[bc.z])bc=c}if(!bc)break;teams[bc.z].push(bc);used.add(bc.m.id);done.add(bc.z)}}
-  for(const c of cand){if(used.has(c.m.id)||teams[c.z].length>=10)continue;teams[c.z].push(c);used.add(c.m.id)}
+  for(let r=0;r<3;r++){const done=new Set();for(;;){let bc=null;for(const c of cand){if(used.has(c.m.id)||done.has(c.z)||isLeg(c.m.p)&&teams[c.z].some(x=>isLeg(x.m.p)))continue;if(!bc||c.v/tops0[c.z]>bc.v/tops0[bc.z])bc=c}if(!bc)break;teams[bc.z].push(bc);used.add(bc.m.id);done.add(bc.z)}}
+  for(const c of cand){if(used.has(c.m.id)||teams[c.z].length>=10||isLeg(c.m.p)&&teams[c.z].some(x=>isLeg(x.m.p)))continue;teams[c.z].push(c);used.add(c.m.id)}
   teams.forEach(t=>{const a=t.slice(0,3).sort((x,y)=>y.v-x.v),b=t.slice(3).sort((x,y)=>y.v-x.v);t.splice(0,t.length,...a,...b)});
   const tops=ZONES.map((_,z)=>Math.max(1e-9,...cand.filter(c=>c.z===z).slice(0,1).map(c=>c.v)));
   zones.innerHTML=teams.map((tm,z)=>`<div class="zone"><h3>Zone ${z+1}</h3><div class="chips">${ZONES[z].map(id=>`<span class="chip" style="--c:${T.get(id).color}">${T.get(id).name}</span>`).join('')}</div>
     <ol>${tm.map((c,i)=>{const p=c.m.p,o=monsx[p.id];return `<li class="${i<3?'core':''}${owned.has(p.id)?' own':''}"><button type="button" data-id="${p.id}"><em>${i+1}</em>${gem(p)}<span>${esc(p.name)}${own&&o?` <small style="color:var(--mute)">Nv. ${o[0]}${o[1]?' · '+roman(o[1]):''}</small>`:''}</span><span class="num">${Math.max(1,Math.round(c.v/tops[z]*100))}</span></button><button type="button" class="hide" data-hide="${p.id}" aria-label="Masquer ${esc(p.name)}">×</button></li>`}).join('')||'<li class="empty">Aucun candidat avec ces filtres</li>'}</ol></div>`).join('')
-    +`<p class="note" style="grid-column:1/-1">Calcul du jeu : chaque Pokémon est comparé aux gardiens de la zone (les plus forts Pokémon de Sinnoh de ces types, niveau 100), comme le bouton « équipe auto » du jeu. Les 3 premiers en gras forment l'équipe ; les suivants sont des remplaçants. Une espèce n'apparaît que dans une zone : les équipes de 3 sont remplies d'abord, tour par tour, pour que chaque zone ait des Pokémon. Note sur 100 = valeur par rapport au meilleur Pokémon possible pour la zone. ${own?'Niveau et rang élite de tes Pokémon importés pris en compte'+(zf.minr?`, rang ${roman(zf.minr)} minimum`:'')+'.':'Pokémon supposés niveau 100, rang 0 : coche « Seulement mes Pokémon » pour utiliser tes vrais niveaux et rangs élite.'} ${mons.length} candidats.</p>`}
+    +`<p class="note" style="grid-column:1/-1">Calcul du jeu : chaque Pokémon est comparé aux gardiens de la zone (les plus forts Pokémon de Sinnoh de ces types, niveau 100), comme le bouton « équipe auto » du jeu. Les 3 premiers en gras forment l'équipe (un seul légendaire par équipe) ; les suivants sont des remplaçants. Une espèce n'apparaît que dans une zone : les équipes de 3 sont remplies d'abord, tour par tour, pour que chaque zone ait des Pokémon. Note sur 100 = valeur par rapport au meilleur Pokémon possible pour la zone. ${own?'Niveau et rang élite de tes Pokémon importés pris en compte'+(zf.minr?`, rang ${roman(zf.minr)} minimum`:'')+'.':'Pokémon supposés niveau 100, rang 0 : coche « Seulement mes Pokémon » pour utiliser tes vrais niveaux et rangs élite.'} ${mons.length} candidats.</p>`}
 document.addEventListener('click',e=>{const h=e.target.closest('[data-hide]'),u=e.target.closest('[data-unhide]');
   if(h){zf.hidden.push(+h.dataset.hide);saveZf();renderZones()}
   if(u){zf.hidden=u.dataset.unhide==='all'?[]:zf.hidden.filter(i=>i!==+u.dataset.unhide);saveZf();renderZones();if(drawer.classList.contains('open')&&drawer.dataset.id)openP(+drawer.dataset.id)}});
@@ -3501,8 +3501,8 @@ function quickValue(m,boss,taste,n){const S=bossAt(boss,3,taste),mv=bestMove(m.p
   return per*(life/BB.HIT+life/BB.SPECIAL*BB.SPECIAL_X)}
 function planBloc(cands,boss,taste,size=10){const ranked=cands.map(m=>({m,v:quickValue(m,boss,taste,size)})).sort((a,b)=>b.v-a.v);
   const pool=[],seen=new Set();for(const x of ranked){if(seen.has(x.m.p.base))continue;seen.add(x.m.p.base);pool.push(x.m);if(pool.length>=size+16)break}
-  let team=pool.slice(0,size),best=simAvg(team,boss,taste);const bench=pool.slice(size);
-  for(let pass=0;pass<2;pass++){let imp=false;for(let i=0;i<team.length;i++)for(let j=0;j<bench.length;j++){const t2=team.slice();t2[i]=bench[j];const v=simAvg(t2,boss,taste);
+  const nl=a=>a.filter(m=>isLeg(m.p)).length;let team=[];const bench=[];for(const m of pool){if(team.length<size&&!(isLeg(m.p)&&nl(team)>=1))team.push(m);else bench.push(m)}let best=simAvg(team,boss,taste);
+  for(let pass=0;pass<2;pass++){let imp=false;for(let i=0;i<team.length;i++)for(let j=0;j<bench.length;j++){const t2=team.slice();t2[i]=bench[j];if(nl(t2)>1)continue;const v=simAvg(t2,boss,taste);
     if(v>best*1.002){const out=team[i];team=t2;bench[j]=out;best=v;imp=true}}if(!imp)break}
   const res=simBloc(team,boss,taste,hash32('ecrin|show|'+team.map(m=>m.p.id).join()));
   return{team,res,bench,avg:best}}
@@ -3524,7 +3524,7 @@ const GUARDS={volcanic:[445,467,464,392,473,389,450,476,472,409],flooded:[466,46
 const ZTHEME=['volcanic','flooded','dark','crystal','galleries','ancient'];
 const CBL={RAGE:8,COUNTER:.3,BURST:1,TEAM:6,GAP:1.06,ALLY:.7,LZ_HP:3,BOSS_HURT:60,HURT:{1:44,2:48,3:52,4:56,5:60},RESIST:{1:.92,2:.84,3:.76,4:.68,5:.6},
   RAID:{HP:3.3,BST:500,EXP:1.8,ADJ:{1:.88,19:.9,23:.83,24:.86,29:.79,30:.84,31:.77,32:.79,33:.79,34:.79,39:.88,40:.89,43:.73,44:.82,45:.89,56:.83,57:.9,66:.74,67:.73,68:.88,73:.84,80:.89,83:.87,84:.87,86:.81,88:.66,89:.85,96:.74,97:.77,103:.86,107:.84,108:.78,115:.76,118:.92,122:.88,128:.83,130:.94,133:.83,143:.84,147:.88,161:.71,162:.87,185:.68,199:.89,206:.8,209:.83,210:.85,211:.86,216:.84,217:.71,218:.83,220:.86,221:.84,224:.85,230:.74,236:.88,241:.78,261:.76,262:.89,287:.76,288:.9,289:.76,294:.92,295:.89,296:.79,297:.87,300:.84,302:.81,327:.92,328:.74,335:.89,338:.83,348:.92,355:.84,356:.79,363:.89,371:.91,372:.95,374:.91,375:.93,393:.82,394:.86,395:.88,398:.84,399:.84,438:.86,442:.93,452:.88,463:.88,473:.89,477:.83,499:.9,506:.88,507:.94,517:.86,518:.91,554:.79,559:.81,562:.78,563:.86,590:.93,607:.73,608:.84,609:.89,610:.89,618:.92,621:.69,622:.79,626:.78,628:.85,674:.95,690:.65,691:.93,692:.92,696:.78,697:.84,708:.81,709:.81}}};
-const LEGS=new Set([144,145,146,150,151,243,244,245,249,250,251,377,378,379,380,381,382,383,384,385,386,480,481,482,483,484,485,486,487,488,489,490,491,492,493,494,638,639,640,641,642,643,644,645,646,647,648,649,716,717,718,719,720,721,38601,38602,38603,48701,49201,49301,49302,49303,49304,49305,49306,49307,49308,49309,49310,49311,49312,49313,49314,49315,49316,64601,64602,64101,64201,64501,64801,64901,64902,64903,64904,72001,71501,71502,73801,73811,73821,73831,73841,77191]);
+const LEGS=new Set([144,145,146,150,151,243,244,245,249,250,251,377,378,379,380,381,382,383,384,385,386,480,481,482,483,484,485,486,487,488,489,490,491,492,493,494,638,639,640,641,642,643,644,645,646,647,648,649,716,717,718,719,720,721,38601,38602,38603,48701,49201,49301,49302,49303,49304,49305,49306,49307,49308,49309,49310,49311,49312,49313,49314,49315,49316,64601,64602,64101,64201,64501,64801,64901,64902,64903,64904,72001,71501,71502,73801,73811,73821,73831,73841,77191]);const isLeg=p=>LEGS.has(p.id)||LEGS.has(p.base);
 const effX=(t,defs)=>Math.min(4,defs.reduce((m,d)=>m*((CH[t]||{})[d]??1),1));
 const IMMUNE={burn:[10],poison:[4,9],freeze:[15],paralysis:[],sleep:[],confusion:[]};
 const canGet=(f,s)=>s==='confusion'?true:!(IMMUNE[s]||[]).some(t=>f.types.includes(t));
@@ -3614,7 +3614,7 @@ function renderLeague(pool){const reg=LREGS.includes(st.lreg)?st.lreg:'kanto';st
   const mem=LEAGUES.filter(l=>l.reg===reg),ids=lgFoes(reg),foes=ids.map(id=>cmon(byId.get(id),{level:100}));
   const typeName=k=>{const x=TYPES.find(t=>t.key===k||t.en===k);return x?x.name:k};
   /* candidats : une seule fois chaque espèce (comme le jeu en Ligue Élite) */
-  const raw=candMons(pool,bf.own,bf.minr||0).map(m=>{let v=0;for(const f of foes)v+=cParts(m,f).value;return{m,uid:m.id,value:v/Math.max(1,foes.length),dot:0,para:0,legend:LEGS.has(m.id),sp:m.p.base}}).sort((a,b)=>b.value-a.value);
+  const raw=candMons(pool,bf.own,bf.minr||0).map(m=>{let v=0;for(const f of foes)v+=cParts(m,f).value;return{m,uid:m.id,value:v/Math.max(1,foes.length),dot:0,para:0,legend:isLeg(m.p),sp:m.p.base}}).sort((a,b)=>b.value-a.value);
   const seen=new Set(),cands=raw.filter(x=>!seen.has(x.sp)&&seen.add(x.sp));
   const team=cTeam(cands,6,1),inT=new Set(team.map(x=>x.uid));
   const bench=cands.filter(x=>!inT.has(x.uid)&&!(x.legend&&team.some(t=>t.legend))).slice(0,6);
@@ -3683,35 +3683,35 @@ function bdetailBloc(b){const plan=bossPlan(b);const weak=TYPES.map(t=>[t,eff(t.
     <p style="margin:0 0 4px"><b>Frappe-le avec :</b> ${weak.length?weak.map(([t,e])=>`${t.name} ×${e}`).join(', '):'aucun type super efficace'}</p>
     <p style="margin:0"><b>Résistent à toutes ses attaques :</b> ${res.length?res.map(t=>t.name).join(', '):'aucun type'}</p></div></div>`}
 const mvChip=m=>m?`<span class="chip" style="--c:${T.get(m.type).color}">${esc(m.name)} · ${T.get(m.type).name}</span>`:'';
-function renderCounter(b,zone,isZ,pool){const tier=isZ?st.btier:0,elite=tier?Math.min(5,tier):0,size=isZ?6:2,legCap=elite?1:Infinity;
+function renderCounter(b,zone,isZ,pool){const tier=isZ?st.btier:0,elite=tier?Math.min(5,tier):0,size=isZ?6:2,legCap=1;
   const own=bf.own&&Object.keys(monsx).length>0;
   const boss=cBoss(b,{elite});const z0=ZBY.get(b.id);
   const kn=isZ&&zone?(tier===6?zone.chroma:tier?zone.elite[tier-1]:{hp:z0?z0.hp:zone.hp,pw:z0?z0.pw:zone.pw}):null;
   const burst=z0&&z0.burst!=null?MV2[z0.burst]:null,neutral=cmon(byId.get(143)),main=Hn(boss,neutral),med=z0?Po(boss,neutral):null;
   const weak=TYPES.map(t=>[t,effX(t.id,b.slots)]).filter(x=>x[1]>1).sort((x,y)=>y[1]-x[1]);
-  const tag=isZ?`${TIERN[tier]} · équipe de 6${elite?' · 1 légendaire max':''}`:'Raid · tu amènes 2 Pokémon';
+  const tag=isZ?`${TIERN[tier]} · équipe de 6 · 1 légendaire max`:'Raid · tu amènes 2 Pokémon · 1 légendaire max';
   bdetail.innerHTML=`<div class="bcard">${gem(b)}<div><h2 style="font-size:28px">${esc(b.name)}${zone&&zone.title&&zone.id===b.id?` <small style="font-size:16px;color:var(--mute)">${esc(zone.title)}</small>`:''}</h2><div class="chips">${typeChips(b)}<span class="tag">${tag}</span>${zone?`<span class="tag">${esc(zone.zone)} · ${REGN[zone.region]||zone.region}</span>`:''}</div>
     <div class="kv" style="margin:4px 0 10px">${burst?`<span class="lab" style="width:auto">Attaque ultime :</span>${mvChip(burst)}`:''}${main?`<span class="lab" style="width:auto">Attaque principale :</span>${mvChip(main)}`:''}${med&&med!==main?mvChip(med):''}</div>
     <p style="margin:0 0 4px"><b>Frappe-le avec :</b> ${weak.length?weak.map(([t,e])=>`${t.name} ×${e}`).join(', '):'aucun type super efficace'}</p>
     ${kn?`<p style="margin:0 0 4px"><b>Boss :</b> rang ${elite?roman(elite):'0'}, PV ×${fmt.format(kn.hp)}, puissance ×${fmt.format(kn.pw)}${tier===6?' (même équipe conseillée qu\'en Élite V)':''}</p>`:''}
     ${isZ&&zone&&zone.tips.length?`<p style="margin:0"><b>Conseillés par le jeu :</b> ${zone.tips.map(id=>byId.get(id)).filter(Boolean).map(p=>`<button type="button" class="linkish${owned.has(p.id)?' own':''}" data-id="${p.id}" style="border:0;background:none;padding:0;color:${owned.has(p.id)?'var(--ruby)':'inherit'};text-decoration:underline;cursor:pointer;font:inherit">${esc(p.name)}</button>`).join(', ')}</p>`:''}</div></div>`;
   bres.innerHTML='';
-  const cands=candMons(pool,bf.own,bf.minr||0).map(m=>({m,uid:m.id,...cParts(m,boss),legend:LEGS.has(m.id)}));
+  const cands=candMons(pool,bf.own,bf.minr||0).map(m=>({m,uid:m.id,...cParts(m,boss),legend:isLeg(m.p)}));
   const team=cTeam(cands,size,legCap);const inT=new Set(team.map(x=>x.uid));
-  const bench=cands.filter(x=>!inT.has(x.uid)&&(!elite||!x.legend||!team.some(t=>t.legend))).sort((x,y)=>y.value-x.value).slice(0,isZ?6:8);
+  const bench=cands.filter(x=>!inT.has(x.uid)&&(!x.legend||!team.some(t=>t.legend))).sort((x,y)=>y.value-x.value).slice(0,isZ?6:8);
   const top=Math.max(1,...cands.map(x=>x.value));
   const row=(x,i)=>{const m=x.m,p=m.p,mv=Hn(asDitto(m,boss),boss),e=mv?effX(mv.type,b.slots):1,o=monsx[p.id];const st_=[];if(x.dot>0)st_.push('empoisonne ou brûle le boss');if(x.para>0)st_.push('peut le paralyser');
     return `<button type="button" class="tm${owned.has(p.id)?' own':''}" data-id="${p.id}"><em>${i+1}</em>${gem(p)}<div><b>${esc(p.name)}${x.legend?' <span class="tag">légendaire</span>':''}</b><span class="w">${mv?`${esc(mv.name)} · <span class="${e>1?'ok2':e<1?'ko':''}">${T.get(mv.type).name}${e!==1?' ×'+e:''}</span>`:'pas d\'attaque utile'}${own&&o?` · Nv. ${o[0]}${o[1]?' · rang '+roman(o[1]):''}${o[2]?' · chroma':''}`:''}</span>${st_.length?`<span class="w">${st_.join(' · ')}</span>`:''}</div><span class="num" style="font:700 18px Sora,sans-serif">${Math.max(1,Math.round(x.value/top*100))}</span></button>`};
   bteam.innerHTML=team.map(row).join('')||'<p class="note">Aucun Pokémon avec ces filtres. Décoche « Seulement mes Pokémon », baisse le rang minimum ou ajoute des raretés.</p>';
   balt.innerHTML=bench.map((x,i)=>row(x,i+team.length)).join('');
   bstat.textContent=`${team.length} / ${size} · ${cands.length} candidats`;
-  bnote.textContent=`Même calcul que le bouton « équipe auto » du jeu : pour chaque Pokémon, les dégâts de sa meilleure attaque contre ce boss multipliés par ses PV, divisés par ce que le boss lui inflige (attaque principale, attaque de riposte et attaque ultime), plus le poison, la brûlure et la paralysie qu'il peut infliger. L'équipe est ensuite composée Pokémon par Pokémon${elite?', avec un seul légendaire comme l\'impose le mode Élite':''}. Note sur 100 = valeur par rapport au meilleur candidat. ${own?'Niveau, rang élite (×1,15 par rang sur toutes les stats) et chromatique (+10 %) de tes Pokémon importés pris en compte'+(bf.minr?`, seulement ceux de rang ${roman(bf.minr)} ou plus`:'')+'.':'Pokémon supposés niveau 100, rang 0 : coche « Seulement mes Pokémon » après avoir importé ta collection pour utiliser tes vrais niveaux et rangs.'}${st.bcat==='raid'?' Raids : le serveur choisit le boss du jour, choisis-le dans la liste ; pour le boss mondial (équipe de 6), prends les six premiers.':''}`}
+  bnote.textContent=`Même calcul que le bouton « équipe auto » du jeu : pour chaque Pokémon, les dégâts de sa meilleure attaque contre ce boss multipliés par ses PV, divisés par ce que le boss lui inflige (attaque principale, attaque de riposte et attaque ultime), plus le poison, la brûlure et la paralysie qu'il peut infliger. L'équipe est ensuite composée Pokémon par Pokémon, avec un seul légendaire par équipe. Note sur 100 = valeur par rapport au meilleur candidat. ${own?'Niveau, rang élite (×1,15 par rang sur toutes les stats) et chromatique (+10 %) de tes Pokémon importés pris en compte'+(bf.minr?`, seulement ceux de rang ${roman(bf.minr)} ou plus`:'')+'.':'Pokémon supposés niveau 100, rang 0 : coche « Seulement mes Pokémon » après avoir importé ta collection pour utiliser tes vrais niveaux et rangs.'}${st.bcat==='raid'?' Raids : le serveur choisit le boss du jour, choisis-le dans la liste ; pour le boss mondial (équipe de 6), prends les six premiers.':''}`}
 let simTok=0;const simCache=new Map();
 function renderBlocSim(b,pool){const own=bf.own&&Object.keys(monsx).length>0;
   const cands=pool.map(p=>{const o=bf.own&&monsx[p.id];return monOf(p,o?{level:o[0],rank:o[1],shiny:o[2]}:{})});
   const key=[b.id,bf.taste,cands.map(m=>m.p.id+':'+m.L+':'+m.st.atk).join(',')].join('|');
   const tok=++simTok;bteam.innerHTML='<p class="note">Simulation des combats en cours…</p>';balt.innerHTML='';bres.innerHTML='';bstat.textContent='';
-  bnote.textContent=`Simulation avec les vraies règles du combat Pokébloc du jeu : chaque Pokémon frappe toutes les 1,1 s avec sa meilleure attaque contre ce boss, lance une attaque spéciale (×3) toutes les 12 s, et le boss riposte toutes les 5 s pendant 150 s. L'équipe est choisie en testant des centaines de combinaisons. ${own?'Niveaux, rangs et chromatiques de tes Pokémon importés pris en compte.':'Pokémon supposés niveau 100, rang 0.'} Le hasard (coups critiques, cibles) fait varier un peu le résultat d'un combat à l'autre.`;
+  bnote.textContent=`Simulation avec les vraies règles du combat Pokébloc du jeu : chaque Pokémon frappe toutes les 1,1 s avec sa meilleure attaque contre ce boss, lance une attaque spéciale (×3) toutes les 12 s, et le boss riposte toutes les 5 s pendant 150 s. L'équipe est choisie en testant des centaines de combinaisons, avec un seul légendaire. ${own?'Niveaux, rangs et chromatiques de tes Pokémon importés pris en compte.':'Pokémon supposés niveau 100, rang 0.'} Le hasard (coups critiques, cibles) fait varier un peu le résultat d'un combat à l'autre.`;
   setTimeout(()=>{if(tok!==simTok)return;let r=simCache.get(key);if(!r){r=cands.length?planBloc(cands,b,bf.taste):null;simCache.set(key,r)}
     if(!r||!r.team.length){bteam.innerHTML='<p class="note">Aucun Pokémon avec ces filtres. Décoche « Seulement mes Pokémon » ou ajoute des raretés.</p>';return}
     const R=r.res,steps=bf.taste==='all'?BB.MULTI:BB.STEPS;const got=steps.slice(1,R.step+1).reduce((a,x)=>a+(x.g||0),0),rb=steps.slice(1,R.step+1).reduce((a,x)=>a+(x.rb||0),0);
