@@ -3250,6 +3250,22 @@ function renderDex(){const {L,k}=dexList();const shown=L.slice(0,st.limit);
   more.hidden=L.length<=st.limit}
 
 function tierOf(p,act){const R=ranking(act,p.rar);const out=[];for(const s of p.slots){const i=R.get(s).findIndex(x=>x.id===p.id);if(i>=0)out.push(`${TIERS[i]} en ${T.get(s).name}`)}return out}
+
+/* Attaques à garder : le jeu choisit seul la meilleure attaque offensive contre chaque adversaire (puissance × précision × STAB × efficacité),
+   et 30 % des tours il utilise la DERNIÈRE attaque de statut apprise qui marche sur l'adversaire (STATUS_MOVE_CHANCE). On peut bannir des attaques dans le jeu. */
+function movesHTML(p){const bt=new Map();for(const [lv,k] of (SPL.get(p.id)||{d:[]}).d){if(lv>100)continue;const m=MV2[k];if(!m||m.power<=0)continue;const v=m.power*m.acc/100*(m.cat==='p'?p.stats[1]:p.stats[3]);if(!bt.has(m.type)||v>bt.get(m.type).v)bt.set(m.type,{m,v})}
+  const off=[...bt.values()].map(x=>x.m).sort((a,b)=>(p.slots.includes(b.type)-p.slots.includes(a.type))||b.power-a.power);
+  const SV={sleep:5,freeze:5,paralysis:4,burn:3,poison:2,confusion:1};const SN={sleep:'endort',freeze:'gèle',paralysis:'paralyse',burn:'brûle',poison:'empoisonne',confusion:'rend confus'};
+  const seen=new Set(),sts=[];for(const [,k] of (SPL.get(p.id)||{s:[]}).s){const m=MV2[k];if(!m||!m.st||m.st==='tri'||seen.has(m.name))continue;seen.add(m.name);sts.push(m)}
+  const ch=m=>Math.min(m.rawAcc||m.ch||100,m.cap);const best=sts.slice().sort((a,b)=>(SV[b.st]||0)-(SV[a.st]||0)||ch(b)-ch(a))[0];
+  const chip=(m,extra='')=>`<span class="chip" style="--c:${T.get(m.type).color}">${esc(m.name)} · ${T.get(m.type).name}${extra}</span>`;
+  let h=`<h3>Attaques conseillées</h3>`;
+  h+=off.length?`<p class="note" style="margin:0 0 6px"><b>À garder</b> (la meilleure de chaque type au Nv. 100${off.some(m=>p.slots.includes(m.type))?', ★ = même type que lui, ×1,5':''}) :</p><div class="kv">${off.map(m=>chip(m,` · ${m.power}${p.slots.includes(m.type)?' ★':''}`)).join('')}</div>
+    <p class="note" style="margin:6px 0 10px">Le jeu choisit tout seul, à chaque tour, celle qui fait le plus de dégâts contre l'adversaire en face. Ne bannis aucune de celles-ci ; ses autres attaques offensives ne sont jamais choisies, inutile d'y toucher.</p>`:'<p class="note">Aucune attaque offensive.</p>';
+  if(sts.length){const others=sts.filter(m=>m!==best);
+    h+=`<p class="note" style="margin:0 0 6px"><b>Statut :</b> 3 tours sur 10, il lance la dernière attaque de statut apprise qui marche sur l'adversaire au lieu de frapper.</p><div class="kv">${chip(best,` · ${SN[best.st]||''} ${ch(best)} %`)}${others.map(m=>`<span class="chip" style="--c:#9aa;opacity:.7;text-decoration:line-through">${esc(m.name)} · ${SN[m.st]||''} ${ch(m)} %</span>`).join('')}</div>
+    <p class="note" style="margin:6px 0 0">Contre les boss, garde <b>${esc(best.name)}</b>${others.length?` et bannis ${others.map(m=>esc(m.name)).join(', ')}`:''}. Pour qu'il frappe à chaque tour (Souterrain, Tour, dresseurs), bannis aussi ${esc(best.name)}. Dans le jeu : touche une attaque dans la liste de ses attaques pour la bannir.</p>`}
+  return h}
 function openP(id){const p=byId.get(id);if(!p)return;const c=T.get(p.slots[0]).color;
   const bars=(arr,max,lab,col)=>arr.map((v,i)=>`<div class="row"><span>${lab[i]}</span><div class="bar"><i style="width:${Math.min(100,v/max*100)}%;${col?`--c:${col[i]}`:''}"></i></div><span class="num">${fmt.format(v)}</span></div>`).join('');
   drawer.innerHTML=`<div class="dhead">${gem(p,64)}<div><h2 style="font-size:26px">${esc(p.name)}</h2><div class="chips" style="margin:6px 0 0">${typeChips(p)}</div></div><button class="x" type="button" aria-label="Fermer">×</button></div>
@@ -3258,6 +3274,7 @@ function openP(id){const p=byId.get(id);if(!p)return;const c=T.get(p.slots[0]).c
   <h3 style="margin-top:20px">Scores sur 100</h3><div class="rows">${bars(ACT.map(a=>p.score[a[0]]),100,ACT.map(a=>a[1]),['#e0367a','#0f8a6c','#e8772e'])}</div>
   <h3>Rang dans la tier list</h3><div class="kv">${ACT.map(a=>{const t=tierOf(p,a[0]);return `<span class="tag">${a[1]} : ${t.length?t.join(', '):'hors top 4'}</span>`}).join('')}</div>
   <h3>Zones du Souterrain</h3><div class="rows">${bars(p.zones,100,ZONES.map((z,i)=>'Zone '+(i+1)+' · '+z.map(id=>T.get(id).name.slice(0,3)).join('/')),null)}</div>
+  ${movesHTML(p)}
   ${whereHTML(p)}
   <h3>Statistiques de base</h3><div class="rows" style="--c:${c}">${bars(p.stats,200,STATS,null)}</div>
   <p class="note">Total des stats : ${p.stats.reduce((a,b)=>a+b,0)}</p>`;
