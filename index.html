@@ -3223,8 +3223,8 @@ function renderZonesGame(pool){const own=zf.own&&Object.keys(monsx).length>0;
     V=mons.map(m=>foes.map(F=>F.reduce((a,f)=>a+cParts(m,f).value,0)/F.length));zgCache.clear();zgCache.set(key,V)}
   const cand=[];mons.forEach((m,i)=>V[i].forEach((v,z)=>cand.push({m,z,v})));cand.sort((a,b)=>b.v-a.v);
   const used=new Set(),teams=ZONES.map(()=>[]),tops0=ZONES.map((_,z)=>Math.max(1e-9,...cand.filter(c=>c.z===z).slice(0,1).map(c=>c.v)));
-  for(let r=0;r<3;r++){const done=new Set();for(;;){let bc=null;for(const c of cand){if(used.has(c.m.id)||done.has(c.z)||isLeg(c.m.p)&&teams[c.z].some(x=>isLeg(x.m.p)))continue;if(!bc||c.v/tops0[c.z]>bc.v/tops0[bc.z])bc=c}if(!bc)break;teams[bc.z].push(bc);used.add(bc.m.id);done.add(bc.z)}}
-  for(const c of cand){if(used.has(c.m.id)||teams[c.z].length>=10||isLeg(c.m.p)&&teams[c.z].some(x=>isLeg(x.m.p)))continue;teams[c.z].push(c);used.add(c.m.id)}
+  for(let r=0;r<3;r++){const done=new Set();for(;;){let bc=null;for(const c of cand){if(used.has(c.m.p.base)||done.has(c.z)||isLeg(c.m.p)&&teams[c.z].some(x=>isLeg(x.m.p)))continue;if(!bc||c.v/tops0[c.z]>bc.v/tops0[bc.z])bc=c}if(!bc)break;teams[bc.z].push(bc);used.add(bc.m.p.base);done.add(bc.z)}}
+  for(const c of cand){if(used.has(c.m.p.base)||teams[c.z].length>=10||isLeg(c.m.p)&&teams[c.z].some(x=>isLeg(x.m.p)))continue;teams[c.z].push(c);used.add(c.m.p.base)}
   teams.forEach(t=>{const a=t.slice(0,3).sort((x,y)=>y.v-x.v),b=t.slice(3).sort((x,y)=>y.v-x.v);t.splice(0,t.length,...a,...b)});
   const tops=ZONES.map((_,z)=>Math.max(1e-9,...cand.filter(c=>c.z===z).slice(0,1).map(c=>c.v)));
   zones.innerHTML=teams.map((tm,z)=>`<div class="zone"><h3>Zone ${z+1}</h3><div class="chips">${ZONES[z].map(id=>`<span class="chip" style="--c:${T.get(id).color}">${T.get(id).name}</span>`).join('')}</div>
@@ -3696,7 +3696,7 @@ function renderCounter(b,zone,isZ,pool){const tier=isZ?st.btier:0,elite=tier?Mat
     ${kn?`<p style="margin:0 0 4px"><b>Boss :</b> rang ${elite?roman(elite):'0'}, PV ×${fmt.format(kn.hp)}, puissance ×${fmt.format(kn.pw)}${tier===6?' (même équipe conseillée qu\'en Élite V)':''}</p>`:''}
     ${isZ&&zone&&zone.tips.length?`<p style="margin:0"><b>Conseillés par le jeu :</b> ${zone.tips.map(id=>byId.get(id)).filter(Boolean).map(p=>`<button type="button" class="linkish${owned.has(p.id)?' own':''}" data-id="${p.id}" style="border:0;background:none;padding:0;color:${owned.has(p.id)?'var(--ruby)':'inherit'};text-decoration:underline;cursor:pointer;font:inherit">${esc(p.name)}</button>`).join(', ')}</p>`:''}</div></div>`;
   bres.innerHTML='';
-  const cands=candMons(pool,bf.own,bf.minr||0).map(m=>({m,uid:m.id,...cParts(m,boss),legend:isLeg(m.p)}));
+  const cands=(()=>{const a=candMons(pool,bf.own,bf.minr||0).map(m=>({m,uid:m.id,...cParts(m,boss),legend:isLeg(m.p)})).sort((x,y)=>y.value-x.value),s=new Set();return a.filter(x=>!s.has(x.m.p.base)&&s.add(x.m.p.base))})();
   const team=cTeam(cands,size,legCap);const inT=new Set(team.map(x=>x.uid));
   const bench=cands.filter(x=>!inT.has(x.uid)&&(!x.legend||!team.some(t=>t.legend))).sort((x,y)=>y.value-x.value).slice(0,isZ?6:8);
   const top=Math.max(1,...cands.map(x=>x.value));
