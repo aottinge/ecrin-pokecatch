@@ -142,6 +142,16 @@ textarea{width:100%;min-height:90px;font:14px ui-monospace,monospace;border-radi
 .tm.own{border-color:var(--ruby)}
 .ok2{color:#0f8a6c;font-weight:600}.ko{color:#c0392b;font-weight:600}
 @media(max-width:600px){.gem{width:72px}.tl tbody th{width:48px}.tier{width:38px;height:38px;font-size:19px}}
+.tcard{display:flex;flex-direction:column;gap:6px;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer;font:inherit}
+.tcard[aria-pressed=true]{border-color:var(--ruby);box-shadow:0 0 0 2px var(--ruby) inset}.tcard b{font:700 17px Sora,sans-serif}.tcard .g{display:flex;flex-wrap:wrap;gap:2px}
+.tslots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px;margin:12px 0}
+.tslot{display:grid;grid-template-columns:22px 44px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.tslot.empty{border-style:dashed;color:var(--mute);grid-template-columns:1fr;min-height:62px;place-items:center}
+.tslot button.x{border:0;background:none;color:var(--mute);font-size:20px;cursor:pointer;min-width:36px;min-height:36px}
+.tres{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:6px;max-height:340px;overflow:auto;margin:8px 0}
+.tres button{display:flex;gap:8px;align-items:center;text-align:left;padding:6px 8px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer;font:inherit}
+.tres button:disabled{opacity:.45;cursor:not-allowed}
+.twarn{color:var(--ruby);font-weight:600;min-height:1.2em;margin:4px 0}
 </style>
 </head>
 <body>
@@ -155,7 +165,7 @@ textarea{width:100%;min-height:90px;font:14px ui-monospace,monospace;border-radi
     <div><h1>Écrin PokéCatch</h1><p>Où investir tes gemmes et tes opales : les quatre meilleurs Pokémon de chaque type, pour chaque rareté et chaque contenu.</p></div>
     <div class="hbtns"><span class="stat" id="count"></span><button type="button" class="btn" id="imp">Importer ma collection</button></div>
   </div>
-  <nav class="tabs" id="tabs" role="tablist" aria-label="Sections"><button type="button" role="tab" data-view="tier">Tier list</button><button type="button" role="tab" data-view="capture">À capturer</button><button type="button" role="tab" data-view="boss">Équipes anti-boss</button><button type="button" role="tab" data-view="mega">Méga-Gemmes</button></nav>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Sections"><button type="button" role="tab" data-view="tier">Tier list</button><button type="button" role="tab" data-view="capture">À capturer</button><button type="button" role="tab" data-view="boss">Équipes anti-boss</button><button type="button" role="tab" data-view="mega">Méga-Gemmes</button><button type="button" role="tab" data-view="teams">Mes équipes</button></nav>
   <div class="ctrl" id="tierctrl">
     <div class="grp"><span>Contenu</span><div class="seg" id="act"></div></div>
     <div class="grp"><span>Rareté de la gemme</span><div class="seg" id="rar"></div></div>
@@ -236,6 +246,14 @@ textarea{width:100%;min-height:90px;font:14px ui-monospace,monospace;border-radi
   <p class="note">Les Méga légendaires (Mewtwo X/Y, Latias, Latios, Kyogre, Groudon, Rayquaza, Diancie) se battent dans l'onglet <a href="#boss-71501">Équipes anti-boss</a>, catégorie méga légendaires, avec les paliers Élite.</p>
 </div></section>
 </div>
+<div id="v-teams" hidden>
+<section class="band"><div class="wrap">
+  <div class="sec"><div><h2>Mes équipes</h2><p class="note" style="margin:6px 0 0">Compose tes équipes, donne-leur un nom : elles restent enregistrées dans ce navigateur. Les règles du jeu sont vérifiées (un seul légendaire, une seule Méga, une seule fois chaque espèce).</p></div>
+    <button type="button" class="btn" id="tnew">+ Nouvelle équipe</button></div>
+  <div class="team" id="tlist"></div>
+  <div id="tedit"></div>
+</div></section>
+</div>
 <div id="v-boss" hidden>
 <section class="band"><div class="wrap">
   <div class="sec"><div><h2>Choisis le boss</h2><p class="note" style="margin:6px 0 0">Boss Pokébloc, légendaires (normal, Élite I à V et Élite ✦ chromatique), méga légendaires, Arceus, raids et Ligues Élite.</p></div>
@@ -254,7 +272,7 @@ textarea{width:100%;min-height:90px;font:14px ui-monospace,monospace;border-radi
     <div class="rr" id="btastew"><span class="lab">Goût du jour (affiché dans le jeu, il renforce une stat du boss)</span><select id="btaste" aria-label="Goût du jour"></select></div>
   </div>
   <div id="bres"></div>
-  <div class="sec"><h2>Équipe conseillée</h2><span class="stat" id="bstat"></span></div>
+  <div class="sec"><h2>Équipe conseillée</h2><span style="display:flex;gap:10px;align-items:center"><span class="stat" id="bstat"></span><button type="button" class="btn" id="bsave">Enregistrer dans Mes équipes</button></span></div>
   <div class="team" id="bteam"></div>
   <h3 style="margin:26px 0 10px">Remplaçants</h3>
   <div class="team" id="balt"></div>
@@ -3175,8 +3193,8 @@ let dexc=new Set();try{dexc=new Set(JSON.parse(localStorage.getItem('ecrin-dex')
 const saveDex=()=>{try{localStorage.setItem('ecrin-dex',JSON.stringify([...dexc]))}catch(e){}};
 let monsx={};try{monsx=JSON.parse(localStorage.getItem('ecrin-mons')||'{}')}catch(e){}
 const saveMons=()=>{try{localStorage.setItem('ecrin-mons',JSON.stringify(monsx))}catch(e){}};
-function readHash(){const h=location.hash.slice(1).split('-');if(h[0]==='mega'){st.view='mega';return}if(h[0]==='capture'||h[0]==='boss'){st.view=h[0];if(h[0]==='boss'){if(h[1]==='ligue'){st.bcat='league';st.lreg=h[2]||'kanto';st.ltier=+h[3]||1}else if(h[1]==='raid'&&byId.has(+h[2])){st.boss=+h[2];st.bcat='raid';st.btier=0}else if(byId.has(+h[1])){st.boss=+h[1];st.bcat=catOf(st.boss);st.btier=Math.min(6,Math.max(0,+h[2]||0))}}return}st.view='tier';if(ACT.some(a=>a[0]===h[0]))st.act=h[0];if(RAR.some(r=>r[1]===h[1]))st.rar=RAR.find(r=>r[1]===h[1])[0]}
-function writeHash(){const h=st.view==='mega'?'mega':st.view==='capture'?'capture':st.view==='boss'?(st.bcat==='league'?'boss-ligue-'+(st.lreg||'kanto')+'-'+(st.ltier||1):st.bcat==='raid'?'boss-raid-'+st.boss:'boss-'+st.boss+(st.btier?'-'+st.btier:'')):st.act+'-'+RAR.find(r=>r[0]===st.rar)[1];if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h)}
+function readHash(){const h=location.hash.slice(1).split('-');if(h[0]==='equipes'){st.view='teams';return}if(h[0]==='mega'){st.view='mega';return}if(h[0]==='capture'||h[0]==='boss'){st.view=h[0];if(h[0]==='boss'){if(h[1]==='ligue'){st.bcat='league';st.lreg=h[2]||'kanto';st.ltier=+h[3]||1}else if(h[1]==='raid'&&byId.has(+h[2])){st.boss=+h[2];st.bcat='raid';st.btier=0}else if(byId.has(+h[1])){st.boss=+h[1];st.bcat=catOf(st.boss);st.btier=Math.min(6,Math.max(0,+h[2]||0))}}return}st.view='tier';if(ACT.some(a=>a[0]===h[0]))st.act=h[0];if(RAR.some(r=>r[1]===h[1]))st.rar=RAR.find(r=>r[1]===h[1])[0]}
+function writeHash(){const h=st.view==='teams'?'equipes':st.view==='mega'?'mega':st.view==='capture'?'capture':st.view==='boss'?(st.bcat==='league'?'boss-ligue-'+(st.lreg||'kanto')+'-'+(st.ltier||1):st.bcat==='raid'?'boss-raid-'+st.boss:'boss-'+st.boss+(st.btier?'-'+st.btier:'')):st.act+'-'+RAR.find(r=>r[0]===st.rar)[1];if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h)}
 
 const gem=(p,size)=>{const a=T.get(p.slots[0]).color,b=p.slots[1]?T.get(p.slots[1]).color:null;
   return `<span class="pic"><svg viewBox="0 0 40 40" style="color:${a};--c2:${b||a}" aria-hidden="true"><use href="#${b?'g2':'g'}"/></svg><img src="${SPR}${p.id}.png" alt="" loading="lazy" decoding="async"></span>`};
@@ -3645,6 +3663,7 @@ function renderLeague(pool){const reg=LREGS.includes(st.lreg)?st.lreg:'kanto';st
     return `<button type="button" class="tm${owned.has(p.id)?' own':''}" data-id="${p.id}"><em>${i+1}</em>${gem(p)}<div><b>${esc(p.name)}${x.legend?' <span class="tag">légendaire</span>':''}</b><span class="w">${best?`${esc(best.name)} · ${T.get(best.type).name}`:'pas d\'attaque utile'}${own&&o?` · Nv. ${o[0]}${o[1]?' · rang '+roman(o[1]):''}${o[2]?' · chroma':''}`:''}</span></div><span class="num" style="font:700 18px Sora,sans-serif">${Math.max(1,Math.round(x.value/top*100))}</span></button>`};
   bteam.innerHTML=team.map(row).join('')||'<p class="note">Aucun Pokémon avec ces filtres. Décoche « Seulement mes Pokémon », baisse le rang minimum ou ajoute des raretés.</p>';
   balt.innerHTML=bench.map((x,i)=>row(x,i+team.length)).join('');
+  lastRec={name:`Ligue de ${REGN[reg]} · ${TIERN[tier]}`,ids:team.map(x=>x.m.p.id),size:6};bsave.hidden=!team.length;
   bstat.textContent=`${team.length} / 6 · ${cands.length} candidats`;
   bnote.textContent=`Même calcul que le bouton d'équipe du jeu pour la Ligue Élite : pour chaque Pokémon, les dégâts de sa meilleure attaque multipliés par ses PV, divisés par ce que l'adversaire lui inflige, en moyenne sur les ${foes.length} espèces du Conseil 4 et du Maître de ${REGN[reg]}. Le jeu ne tient pas compte du palier pour ce choix, l'équipe conseillée est donc la même de l'Élite I à l'Élite V ; seuls les adversaires deviennent plus forts (×1,15 sur leurs stats par rang). Un seul légendaire, une seule Méga et une seule fois chaque espèce, comme l'impose le jeu. ${own?'Niveau, rang et chromatique de tes Pokémon importés pris en compte'+(bf.minr?`, seulement ceux de rang ${roman(bf.minr)} ou plus`:'')+'.':'Pokémon supposés niveau 100, rang 0 : coche « Seulement mes Pokémon » après avoir importé ta collection.'}`;
   count.textContent=`Ligue de ${REGN[reg]} · ${TIERN[tier]}`;writeHash()}
@@ -3721,15 +3740,17 @@ function renderCounter(b,zone,isZ,pool){const tier=isZ?st.btier:0,elite=tier?Mat
     return `<button type="button" class="tm${owned.has(p.id)?' own':''}" data-id="${p.id}"><em>${i+1}</em>${gem(p)}<div><b>${esc(p.name)}${x.legend?' <span class="tag">légendaire</span>':''}</b><span class="w">${mv?`${esc(mv.name)} · <span class="${e>1?'ok2':e<1?'ko':''}">${T.get(mv.type).name}${e!==1?' ×'+e:''}</span>`:'pas d\'attaque utile'}${own&&o?` · Nv. ${o[0]}${o[1]?' · rang '+roman(o[1]):''}${o[2]?' · chroma':''}`:''}</span>${st_.length?`<span class="w">${st_.join(' · ')}</span>`:''}</div><span class="num" style="font:700 18px Sora,sans-serif">${Math.max(1,Math.round(x.value/top*100))}</span></button>`};
   bteam.innerHTML=team.map(row).join('')||'<p class="note">Aucun Pokémon avec ces filtres. Décoche « Seulement mes Pokémon », baisse le rang minimum ou ajoute des raretés.</p>';
   balt.innerHTML=bench.map((x,i)=>row(x,i+team.length)).join('');
+  lastRec={name:`${b.name}${isZ?' · '+TIERN[tier]:' · raid'}`,ids:team.map(x=>x.m.p.id),size};bsave.hidden=!team.length;
   bstat.textContent=`${team.length} / ${size} · ${cands.length} candidats`;
   bnote.textContent=`Même calcul que le bouton « équipe auto » du jeu : pour chaque Pokémon, les dégâts de sa meilleure attaque contre ce boss multipliés par ses PV, divisés par ce que le boss lui inflige (attaque principale, attaque de riposte et attaque ultime), plus le poison, la brûlure et la paralysie qu'il peut infliger. L'équipe est ensuite composée Pokémon par Pokémon, avec un seul légendaire et une seule Méga par équipe. Note sur 100 = valeur par rapport au meilleur candidat. ${own?'Niveau, rang élite (×1,15 par rang sur toutes les stats) et chromatique (+10 %) de tes Pokémon importés pris en compte'+(bf.minr?`, seulement ceux de rang ${roman(bf.minr)} ou plus`:'')+'.':'Pokémon supposés niveau 100, rang 0 : coche « Seulement mes Pokémon » après avoir importé ta collection pour utiliser tes vrais niveaux et rangs.'}${st.bcat==='raid'?' Raids : le serveur choisit le boss du jour, choisis-le dans la liste ; pour le boss mondial (équipe de 6), prends les six premiers.':''}`}
 let simTok=0;const simCache=new Map();
 function renderBlocSim(b,pool){const own=bf.own&&Object.keys(monsx).length>0;
   const cands=pool.map(p=>{const o=bf.own&&monsx[p.id];return monOf(p,o?{level:o[0],rank:o[1],shiny:o[2]}:{})});
   const key=[b.id,bf.taste,cands.map(m=>m.p.id+':'+m.L+':'+m.st.atk).join(',')].join('|');
-  const tok=++simTok;bteam.innerHTML='<p class="note">Simulation des combats en cours…</p>';balt.innerHTML='';bres.innerHTML='';bstat.textContent='';
+  const tok=++simTok;bsave.hidden=true;bteam.innerHTML='<p class="note">Simulation des combats en cours…</p>';balt.innerHTML='';bres.innerHTML='';bstat.textContent='';
   bnote.textContent=`Simulation avec les vraies règles du combat Pokébloc du jeu : chaque Pokémon frappe toutes les 1,1 s avec sa meilleure attaque contre ce boss, lance une attaque spéciale (×3) toutes les 12 s, et le boss riposte toutes les 5 s pendant 150 s. L'équipe est choisie en testant des centaines de combinaisons, avec un seul légendaire et une seule Méga. ${own?'Niveaux, rangs et chromatiques de tes Pokémon importés pris en compte.':'Pokémon supposés niveau 100, rang 0.'} Le hasard (coups critiques, cibles) fait varier un peu le résultat d'un combat à l'autre.`;
   setTimeout(()=>{if(tok!==simTok)return;let r=simCache.get(key);if(!r){r=cands.length?planBloc(cands,b,bf.taste):null;simCache.set(key,r)}
+    lastRec=r&&r.team.length?{name:`Boss Pokébloc · ${b.name}`,ids:r.team.map(m=>m.p.id),size:10}:null;bsave.hidden=!lastRec;
     if(!r||!r.team.length){bteam.innerHTML='<p class="note">Aucun Pokémon avec ces filtres. Décoche « Seulement mes Pokémon » ou ajoute des raretés.</p>';return}
     const R=r.res,steps=bf.taste==='all'?BB.MULTI:BB.STEPS;const got=steps.slice(1,R.step+1).reduce((a,x)=>a+(x.g||0),0),rb=steps.slice(1,R.step+1).reduce((a,x)=>a+(x.rb||0),0);
     const kos=R.team.filter(m=>m.ko!=null).length;
@@ -3848,9 +3869,64 @@ document.getElementById('doimp').onclick=()=>doImport(true);
 document.getElementById('doadd').onclick=()=>doImport(false);
 document.getElementById('doclr').onclick=()=>{owned.clear();saveOwned();dexc.clear();saveDex();monsx={};saveMons();megaHave={g:new Set(),s:new Set()};saveMega();impmsg.textContent='Ta liste est vide.';renderView()};
 
-function renderView(){for(const v of ['tier','capture','boss','mega'])document.getElementById('v-'+v).hidden=st.view!==v;tierctrl.hidden=st.view!=='tier';
+/* ---------- Mes équipes : créateur d'équipes enregistrées dans le navigateur ---------- */
+let TEAMS=[];try{TEAMS=JSON.parse(localStorage.getItem('ecrin-teams')||'[]')}catch(e){}
+const saveTeams=()=>{try{localStorage.setItem('ecrin-teams',JSON.stringify(TEAMS))}catch(e){}};
+const TSIZES=[[6,'Combat (6)'],[10,'Boss Pokébloc (10)'],[3,'Souterrain (3)'],[2,'Raid (2)']];
+let lastRec=null,tq='',townOnly=null,tmsg='',tdel=null;
+function newTeam(name,mons=[],size=6){const tm={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:name||'Équipe '+(TEAMS.length+1),size,mons:mons.slice(0,size),at:Date.now()};TEAMS.unshift(tm);saveTeams();return tm}
+function teamRule(mons,id){const p=byId.get(id);if(!p)return'Pokémon inconnu.';const ps=mons.map(i=>byId.get(i)).filter(Boolean);
+  if(ps.some(x=>x.base===p.base))return`${p.name} : cette espèce est déjà dans l'équipe.`;
+  if(isLeg(p)&&ps.some(isLeg))return`Un seul légendaire par équipe (${ps.find(isLeg).name} y est déjà).`;
+  if(isMega(p)&&ps.some(isMega))return`Une seule Méga par équipe (${ps.find(isMega).name} y est déjà).`;return null}
+function teamInfo(tm){const ps=tm.mons.map(i=>byId.get(i)).filter(Boolean);if(!ps.length)return'';
+  const weak=[],cover=[];for(const ty of TYPES){const w=ps.filter(p=>eff(ty.id,p.slots)>1).length,r=ps.filter(p=>eff(ty.id,p.slots)<1).length;if(w>=2&&w>r)weak.push(`${ty.name} (${w})`);
+    if(!ps.some(p=>p.slots.some(s=>eff(s,[ty.id])>1)))cover.push(ty.name)}
+  return `<p class="note" style="margin:4px 0"><b>Faiblesses communes :</b> ${weak.length?weak.join(', '):'aucune, l\'équipe est équilibrée'}.</p>
+    <p class="note" style="margin:4px 0"><b>Types qu'aucun de ses types ne frappe en super efficace :</b> ${cover.length?cover.join(', '):'aucun, couverture complète'}.</p>`}
+function renderTeams(){const cur=TEAMS.find(x=>x.id===st.team)||TEAMS[0]||null;if(cur)st.team=cur.id;if(townOnly===null)townOnly=owned.size>0;
+  tlist.innerHTML=TEAMS.map(tm=>`<button type="button" class="tcard" data-team="${tm.id}" aria-pressed="${cur&&tm.id===cur.id}"><b>${esc(tm.name)}</b><span class="note" style="margin:0">${tm.mons.length} / ${tm.size} Pokémon</span><span class="g">${tm.mons.map(i=>byId.get(i)).filter(Boolean).map(p=>gem(p,28)).join('')}</span></button>`).join('')||'<p class="note">Aucune équipe pour l\'instant : clique sur « Nouvelle équipe », ou enregistre une équipe conseillée depuis l\'onglet Équipes anti-boss.</p>';
+  if(!cur){tedit.innerHTML='';return}
+  const ps=cur.mons.map(i=>byId.get(i)).filter(Boolean);
+  const slot=(p,i)=>{const o=monsx[p.id];return `<div class="tslot"><em style="font-style:normal;color:var(--mute)">${i+1}</em>${gem(p,44)}<div><b style="display:block;line-height:1.2">${esc(p.name)}${isLeg(p)?' <span class="tag">légendaire</span>':''}${isMega(p)?' <span class="tag">Méga</span>':''}</b><span class="note" style="margin:0;font-size:12px">${p.slots.map(s=>T.get(s).name).join(' / ')}${o?` · Nv. ${o[0]}${o[1]?' · rang '+roman(o[1]):''}${o[2]?' · chroma':''}`:owned.size&&!owned.has(p.id)?' · pas dans ta collection':''}</span></div><button type="button" class="x" data-tdel="${i}" aria-label="Retirer ${esc(p.name)}">×</button></div>`};
+  const q=tq.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const res=q?P.filter(p=>(!townOnly||owned.has(p.id))&&p.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q)).slice(0,60):[];
+  tedit.innerHTML=`<div class="bcard" style="margin-top:16px;display:block">
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+      <label style="flex:1;min-width:220px;display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)">Nom de l'équipe<input id="tname" type="text" maxlength="60" value="${esc(cur.name)}" style="font:600 18px Inter,sans-serif;padding:8px 10px;border-radius:10px;border:1px solid var(--line)"></label>
+      <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)">Taille<select id="tsize">${TSIZES.map(([n,l])=>`<option value="${n}"${n===cur.size?' selected':''}>${l}</option>`).join('')}</select></label>
+    </div>
+    <div class="tslots">${ps.map(slot).join('')}${Array.from({length:Math.max(0,cur.size-ps.length)},()=>'<div class="tslot empty">Place libre</div>').join('')}</div>
+    ${teamInfo(cur)}
+    <p class="twarn" role="status">${esc(tmsg)}</p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0">
+      <input id="tq" type="search" placeholder="Ajouter un Pokémon : tape son nom" value="${esc(tq)}" style="flex:1;min-width:220px">
+      <label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="town"${townOnly?' checked':''}> Seulement mes Pokémon</label>
+    </div>
+    <div class="tres">${res.map(p=>{const why=cur.mons.length>=cur.size?'Équipe complète':teamRule(cur.mons,p.id);return `<button type="button" data-tadd="${p.id}"${why?` disabled title="${esc(why)}"`:''}>${gem(p,32)}<span>${esc(p.name)}</span></button>`}).join('')}${q&&!res.length?'<p class="note">Aucun Pokémon trouvé.</p>':''}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px"><button type="button" class="btn" id="tdup">Dupliquer</button><button type="button" class="btn" id="tcopy">Copier le code de l'équipe</button><button type="button" class="btn" id="tpaste">Coller un code</button><button type="button" class="btn" id="tdelb" style="margin-left:auto${tdel===cur.id?';background:var(--ruby);color:#fff;border-color:var(--ruby)':''}">${tdel===cur.id?'Confirmer la suppression':'Supprimer l\'équipe'}</button></div>
+  </div>`;
+  const tqi=document.getElementById('tq');tqi.oninput=()=>{tq=tqi.value;const pos=tqi.selectionStart;renderTeams();const n=document.getElementById('tq');n.focus();n.setSelectionRange(pos,pos)};
+  document.getElementById('town').onchange=e=>{townOnly=e.target.checked;renderTeams()};
+  document.getElementById('tname').onchange=e=>{cur.name=e.target.value.trim()||cur.name;cur.at=Date.now();saveTeams();renderTeams()};
+  document.getElementById('tsize').onchange=e=>{cur.size=+e.target.value;if(cur.mons.length>cur.size){tmsg=`Taille réduite : ${cur.mons.length-cur.size} Pokémon retirés de la fin.`;cur.mons=cur.mons.slice(0,cur.size)}saveTeams();renderTeams()};
+  document.getElementById('tdup').onclick=()=>{const c=newTeam(cur.name+' (copie)',cur.mons,cur.size);st.team=c.id;tmsg='Équipe dupliquée.';renderTeams()};
+  document.getElementById('tcopy').onclick=()=>{const code='ECRIN-EQUIPE:'+cur.size+':'+cur.mons.join(',')+':'+encodeURIComponent(cur.name);navigator.clipboard.writeText(code).then(()=>{tmsg='Code copié : colle-le à un ami, il pourra l\'importer avec « Coller un code ».';renderTeams()},()=>{tmsg=code;renderTeams()})};
+  document.getElementById('tpaste').onclick=async()=>{let s='';try{s=await navigator.clipboard.readText()}catch(e){}if(!/^ECRIN-EQUIPE:/.test(s))s=window.prompt('Colle le code de l\'équipe (il commence par ECRIN-EQUIPE:)')||'';
+    const m=s.trim().match(/^ECRIN-EQUIPE:(\d+):([\d,]*):(.*)$/);if(!m){tmsg='Code invalide : il doit commencer par ECRIN-EQUIPE:';renderTeams();return}
+    const ids=[];for(const i of m[2].split(',').map(Number))if(byId.has(i)&&!teamRule(ids,i))ids.push(i);const c=newTeam(decodeURIComponent(m[3])||'Équipe importée',ids,+m[1]||6);st.team=c.id;tmsg='Équipe importée.';renderTeams()};
+  document.getElementById('tdelb').onclick=()=>{if(tdel!==cur.id){tdel=cur.id;renderTeams();return}TEAMS=TEAMS.filter(x=>x.id!==cur.id);saveTeams();tdel=null;st.team=TEAMS[0]?.id;tmsg='Équipe supprimée.';renderTeams()};
+  tmsg='';writeHash()}
+document.getElementById('v-teams').addEventListener('click',e=>{const tb=e.target.closest('[data-team]'),add=e.target.closest('[data-tadd]'),del=e.target.closest('[data-tdel]');const cur=TEAMS.find(x=>x.id===st.team);
+  if(tb){st.team=tb.dataset.team;tdel=null;renderTeams()}
+  else if(add&&cur){const id=+add.dataset.tadd,why=cur.mons.length>=cur.size?'Équipe complète.':teamRule(cur.mons,id);if(why)tmsg=why;else{cur.mons.push(id);cur.at=Date.now();saveTeams();tmsg=`${byId.get(id).name} ajouté.`}renderTeams()}
+  else if(del&&cur){cur.mons.splice(+del.dataset.tdel,1);saveTeams();renderTeams()}});
+document.getElementById('tnew').onclick=()=>{const c=newTeam();st.team=c.id;tq='';tdel=null;renderTeams();document.getElementById('tname').select()};
+document.getElementById('bsave').onclick=()=>{if(!lastRec||!lastRec.ids.length)return;const c=newTeam(lastRec.name,lastRec.ids,lastRec.size);st.team=c.id;tmsg='Équipe conseillée enregistrée : tu peux la renommer et la modifier.';st.view='teams';renderView()};
+
+function renderView(){for(const v of ['tier','capture','boss','mega','teams'])document.getElementById('v-'+v).hidden=st.view!==v;tierctrl.hidden=st.view!=='tier';
   tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.view===st.view));
-  writeHash();if(st.view==='tier'){renderBoard();renderZones();renderDex()}else if(st.view==='capture')renderCapture();else if(st.view==='mega')renderMega();else renderBoss()}
+  writeHash();if(st.view==='tier'){renderBoard();renderZones();renderDex()}else if(st.view==='capture')renderCapture();else if(st.view==='mega')renderMega();else if(st.view==='teams')renderTeams();else renderBoss()}
 tabs.onclick=e=>{const b=e.target.closest('[data-view]');if(!b)return;st.view=b.dataset.view;renderView()};
 function all(){seg(act,ACT,'act',()=>{st.limit=60;all()});seg(rar,RAR.map(r=>[r[0],r[2]]),'rar',()=>{st.limit=60;all()});renderView()}
 document.getElementById('ft').innerHTML='<option value="0">Tous les types</option>'+TYPES.map(t=>`<option value="${t.id}">${t.name}</option>`).join('');
