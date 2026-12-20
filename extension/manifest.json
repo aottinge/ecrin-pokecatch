@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Écrin PokéCatch – synchro",
-  "version": "1.0",
+  "version": "1.1",
   "description": "Met à jour automatiquement ta collection PokéCatch sur Écrin PokéCatch. Lecture seule, aucun mot de passe.",
   "permissions": ["storage"],
   "action": {"default_popup": "popup.html", "default_title": "Écrin PokéCatch"},
