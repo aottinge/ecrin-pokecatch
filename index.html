@@ -3294,6 +3294,7 @@ function openP(id){const p=byId.get(id);if(!p)return;const c=T.get(p.slots[0]).c
   <h3>Zones du Souterrain</h3><div class="rows">${bars(p.zones,100,ZONES.map((z,i)=>'Zone '+(i+1)+' · '+z.map(id=>T.get(id).name.slice(0,3)).join('/')),null)}</div>
   ${movesHTML(p)}
   ${whereHTML(p)}
+  ${farmHTML(p)}
   <h3>Statistiques de base</h3><div class="rows" style="--c:${c}">${bars(p.stats,200,STATS,null)}</div>
   <p class="note">Total des stats : ${p.stats.reduce((a,b)=>a+b,0)}</p>`;
   drawer.classList.add('open');drawer.setAttribute('aria-hidden','false');drawer.querySelector('.x').focus();
@@ -3335,6 +3336,107 @@ function infoOf(id){const W=WHERE.get(id)||[];const ph=[0,1,2].map(i=>Math.max(0
   return{W,ph,best,only,boosts,rare:W.length&&W.every(w=>w.rare),evo:W.length&&W.every(w=>w.evo),wxOnly:W.length&&W.every(w=>w.wx)?W[0].wx:null}}
 const pc=v=>v>=10?Math.round(v)+' %':v>0?fmt.format(Math.round(v*10)/10)+' %':'—';
 const locName=L=>`${esc(L.name)} <small>· ${REG[L.r]}</small>`;
+
+/* ---------- Où le farmer : chapitres du jeu (STORY.CHAPTERS), cases sauvages / dresseurs / objet par lieu ---------- */
+const FARMRAW=`K|Badge Roche|grhrrhfg|Route 1:301;Route 2:200;Forêt de Jade:421
+K|Badge Cascade|rgrgrhrhg|Route 3:230;Mont Sélénite:421;Route 4:320;Pont Pépite:451
+K|Badge Foudre|rrhrrrhg|Route 5:320;Route 6:321;Océane:031;Route 11:430;Grotte Taupiqueur:410
+K|Badge Prisme|rrrhrrhgg|Route 9:220;Route 10:200;Grotte:431;Route 8:320;Route 7:200
+K|Badge Âme|rshsrrhrhg|Tour Pokémon:421;Route 12-13:330;Route 14-15:321;Parc Safari:501
+K|Badge Marais|rhrurhgrfhg|Piste Cyclable:420;Repaire Rocket:031;Routes 7-8:410;Sylphe SARL:031
+K|Badge Volcan|rrhrhtrhg|Routes 19-20:230;Centrale:220;Îles Écume:331;Manoir Pokémon:331
+K|Badge Terre|rhrrhrhg|Route 21:331;Route 1:320;Forêt de Jade:321;Route 22:311
+K|Route Victoire|rhrhg|Route 23:340;Route Victoire:351
+J|Badge Zéphyr|ghrhrherhg|Route 29:301;Routes 30-31:511;Tour Chétiflor:321
+J|Badge Essaim|rrrrhrfhg|Route 32:320;Ruines d'Alpha:401;Caves Jumelles:421;Route 33:200;Puits Ramoloss:331
+J|Badge Plaine|rrehgfrhg|Bois aux Chênes:421;Route 34:330;Route 35:431
+J|Badge Brume|rfsrrhrttttthg|Parc Naturel:421;Route 36:210;Route 37:320;Tour Cendrée:421
+J|Badge Choc|rrhrhgg|Route 38:420;Route 39:431;Routes 40-41:431
+J|Badge Minéral|rhrrfhg|Îles Tourbillon:421;Route 39:420;Phare d'Oliville:341
+J|Badge Glacier|rhrrshg|Route 43:420;Repaire Rocket:341;Repaire Rocket B2:330
+J|Tour Radio|rrrhg|Doublonville:320;Sous-sol:331;Tour Radio:331
+J|Badge Lever|rrhrrghg|Route 44:320;Route de Glace:321;Routes 45-46:321;Antre du Dragon:321
+J|Route Victoire|rrhrhg|Route 26:330;Route 27:321;Route Victoire:431
+J|Mont Argenté|grrhrrg|Route 22:320;Route 28:430;Mont Argenté:521;Sommet:300
+H|Badge Roche (Hoenn)|ghrhrhrrhg|Route 101:301;Routes 102-103:511;Route 104:310;Bois Clémenti:421
+H|Badge Poing|rrrhrhg|Route 116:320;Tunnel Mérazon:311;Routes 105-106:320;Grotte Granite:411
+H|Badge Dynamo|rrrhtrhg|Routes 107-108:320;Épave:311;Route 109:330;Route 110:431
+H|Badge Chaleur|rhrrrhrhg|Route 117:320;Route 112:320;Chemin Ardent:401;Route 113:331;Sentier Sinuroc:320
+H|Mont Chimnée|rrhrg|Route 114:320;Chutes Météore:411;Mont Chimnée:030
+H|Badge Balance|rrghrrhtrhg|Désert de la Route 111:421;Tour Mirage:301;New Lavandia:301;Tunnel Mérazon:320;Route 104:321
+H|Badge Plume|rrrrgurhg|Route 118:320;Route 123:331;Route 119:431;Institut Météo:020;Route 120:421
+H|Mont Mémoria|rrhrrrrhg|Route 121:320;Parc Safari:401;Route 122:320;Mont Mémoria:420;Sommet du Mont Mémoria:320;Planque Aqua:231
+H|Badge Esprit|rhgrrrrhg|Route 124:540;Route 125:430;Grotte Tréfonds:521;Salle de glace:401;Centre Spatial:040
+H|La crise|rtrrrhg|Planque Magma:331;Route 128:430;Fonds marins:301;Caverne Fondmer:330
+H|Badge Pluie|rrrrhrhg|Route 126:320;Grotte Origine:301;Route 127:320;Routes 129-131:431;Routes 132-134:430
+H|Route Victoire|rhrhg|Éternara:430;Route Victoire:651
+S|Badge Charbon|ghrtrhrhrrhrgtg|Route 201:301;Lac Vérité:300;Route 202:411;Route 203:320;Entrée de Charbourg:301;Mine de Charbourg:321
+S|Badge Forêt|rhrrrstrrsrhrteg|Route 204:321;Pré de Floraville:311;Route 205 (sud):320;Les Éoliennes:321;Forêt Vestigion:421;Vieux Château:301;Route 205 (est):320;Bâtiment Galaxie de Vestigion:030
+S|Badge Fantôme|rrrrrhgrtg|Route 206:330;Grotte Revêche:301;Route 207:320;Mont Couronné:411;Route 208:330;Square Paisible:200
+S|Badge Pavé|rrshrrrhgg|Route 209:331;Tour Perdue:320;Ruines de Bonville:301;Route 210 (sud):330;Route 215:331
+S|Badge Palustre|rrrhrrshrrrsrhg|Hangar Galaxie:031;Route 214:320;Tunnel du Ruinemaniac:301;Rive du Lac Courage:321;Route 213:320;Grand Marais:401;Route 212 (sud):330;Jardin Trophée:301;Route 212 (nord):320
+S|Badge Mine|rhrrrhtg|Route 210 (nord):331;Route 211:330;Mont Couronné (Route 211):321;Route 218:330
+S|Les Lacs|hrrehrrhg|Rivage de l'Île de Fer:331;Île de Fer:431;Lac Courage asséché:230;Lac Vérité:330
+S|Badge Glaçon|rrrshrrthg|Mont Couronné (Route 216):321;Route 216:330;Route 217:431;Rive du Lac Savoir:321;Lac Savoir:320
+S|QG Galaxie|hrtg|QG Galaxie:061
+S|Monde Distorsion|rrhttrhg|Mont Couronné:421;Mont Couronné enneigé:311;Source Adieu:411
+S|Badge Phare|hrrrhrhg|Route 219:310;Chenal 220:321;Route 221:321;Route 222:330
+S|Route Victoire|rhrhg|Chenal 223:421;Route Victoire:641
+S|Mont Abrupt|hrrrshrrhg|Route 225:330;Chenal 226:331;Route 227:331;Route 228:421;Mont Abrupt:421
+U|Badge Triple|grhftrhgrrg|Route 1:301;Route 2:321;Ogoesse:030;Vestiges du Rêve:321
+U|Badge Basique|rrhrhrttg|Route 3:331;Veine Souterraine:421;Route 3 (est):331;Maillard:030
+U|Badge Élytre|rhrrhrg|Forêt d'Empoigne:431;Forêt d'Empoigne (est):331;Pont Sagiciel:030;Volucité:040
+U|Château Enfoui|rgrhrhg|Route 4:331;Désert Délassant:431;Château Enfoui:431
+U|Badge Volt|rhfrtrhrg|Route 4 (nord):321;Méanville:040;Route 16:331;Route 5:331
+U|Badge Sismique|rhrrhg|Pont Yoneuve:430;Port Yoneuve:040;Hangar Frigorifique:431
+U|Badge Jet|rrhrtrshg|Route 6:321;Route 6 (nord):331;Grotte Électrolithe:421;Grotte Parsemille:321
+U|Badge Stalactite|rrhrrhrg|Route 7:321;Tour des Cieux:321;Route 7 (nord):321;Mont Foré:421;Flocombe:030
+U|Tour Dragospire|rrhrrhg|Tourbière Flocombe:331;Route 8:331;Tour Dragospire:421;Tour Dragospire:030
+U|Badge Mythe|rhrhfrg|Route 9:431;Route 9 (est):331;Janusia:040
+U|Route Victoire|rhrhrg|Route 10:431;Route Victoire:431;Route Victoire:330
+U|Grotte Cyclopéenne|hrrhrrhrrhrrrrrhrg|Route 11:110;Pont du Hameau:111;Route 12:110;Route 13:111;Baie Vaguelone:110;Route 14:211;Route 15:110;Forêt Blanche:201;Ville Noire:021;Route 16:110;Bois des Illusions:211;Grotte Cyclopéenne:211
+X|Badge Coléoptère|gtrrhrrhtg|Route 2:311;Forêt de Neuvartault:421;Route 3:321;Route 22:321
+X|Illumis|rhrgtrtrhtg|Route 4:441;Illumis:030;Illumis (Avenue):031;Illumis (Tour Prismatique):030
+X|Badge Mur|rhrrrghrtg|Route 8:321;Roche-sur-Gliffe:210;Route 9:321;Grotte Étincelante:411;Relifac-le-Haut:210
+X|Badge Lutte|rhrrhrg|Route 10:331;Route 11:331;Grotte Miroitante:421;Yantreizh:210
+X|Badge Végétal|gtghrgrhrtg|Route 12:331;Baie Azur:331;Port Tempères:040
+X|Badge Tension|rhrrrhrg|Route 13:431;Illumis:030;Route 13 (nord):310;Centrale de Kalos:041;Illumis (Tour Prismatique):020
+X|Badge Nymphe|rhrrthg|Route 14:441;Romant-sous-Bois:320;Usine de Poké Balls:051
+X|Badge Psychisme|rrrhrrsrhrg|Route 15:311;Route 16:311;Hôtel Désolation:311;La Frescale:010;Caverne Gelée:421;Route 17:311;Flusselles:030
+X|Team Flare|hrrtrhrrt|Illumis:040;Labos Lysandre:041;Cromlac’h:030;Repaire Team Flare:041;Repaire Team Flare (fond):040
+X|Badge Iceberg|rhrrtrhrg|Route 18:331;Mozheim:210;Route 19:321;Route 19 (ouest):300;Auffrac-les-Congères:010
+X|Après la Ligue|rrhrrhrg|Batisques:040;Maison de Combat:040;Safari des Amis:521;Grotte Coda:311;Grotte Coda (fond):420
+J|Lac Colère|rhrfghrhrs|Route 42:320;Mont Creuset:431;Route 43:320;Lac Colère:321
+X|Palais Chaydeuvre|rhrrrhrsrs|Route 5:331;Fort-Vanitas:030;Route 6:321;Palais Chaydeuvre:221;Route 7:421;Cave Connecterre:311
+X|Route Victoire|rrhrhrhrts|Route 20:321;Village Pokémon:321;Route 21:321;Route Victoire:431;Route Victoire (sommet):330`;
+const FARM=FARMRAW.split('\n').map(l=>{const [r,n,k,pl]=l.split('|');const places=pl.split(';').map(x=>{const i=x.lastIndexOf(':'),d=x.slice(i+1);return{name:x.slice(0,i),w:+d[0],t:+d[1],it:+d[2]}});
+  const nodes=places.reduce((a,x)=>a+x.w+x.t+.7*x.it,0)+[...k].filter(c=>c!=='r').length;return{r,n,places,nodes,wild:places.reduce((a,x)=>a+x.w,0)}});
+const DEXR={K:[1,151],J:[152,251],H:[252,386],S:[387,493],U:[494,649],X:[650,721]};
+const dexDone=r=>{if(!dexc.size)return false;const [a,b]=DEXR[r];for(let i=a;i<=b;i++){const q=byId.get(i);if(q&&!q.leg&&!LEGS.has(i)&&!dexc.has(i))return false}return true};
+const fmtN=n=>n>=1e6?fmt.format(Math.round(n/1e5)/10)+' M':fmt.format(Math.round(n));
+function farmHTML(p){const id=p.id,PH=['le matin','en journée','la nuit'];const rows=[];
+  for(const c of FARM){let best=null;for(let ph=0;ph<3;ph++){let e=0;const pl=[];for(const x of c.places){if(!x.w)continue;const L=LOCK.get(c.r+'|'+x.name);if(!L)continue;
+      const v=(ENC0[L.i][ph].get(id)?.pct||0)/100;let wv=0,wk='';for(const o of wxOdds(L)){const q=(enc(L,ph,o.k).get(id)?.pct||0)/100;if(q>wv){wv=q;wk=o.k}}
+      if(v>0||wv>0)pl.push({x,v,wv,wk});e+=x.w*v}
+    if(pl.length&&(!best||e>best.e))best={ph,e,pl}}
+    if(best)rows.push({c,...best,rate:best.e/c.nodes})}
+  rows.sort((a,b)=>b.rate-a.rate);
+  const gems=(typeof MEGA_SRC!=='undefined'?MEGA_SRC:[]).filter(g=>g[0]==='wild'&&new RegExp('(^|[ ,;])'+p.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([ ,;]|$)').test(g[5]||''));
+  if(!rows.length&&!gems.length)return'';
+  let h=`<h3>Où le farmer (chromatique${gems.length?' et Méga-Gemme':''})</h3>`;
+  if(rows.length){const top=rows.slice(0,4);
+    h+=top.map((o,k)=>{const sh=dexDone(o.c.r)?1/1024:1/2048,per100=o.rate*100,shN=o.rate>0?1/(o.rate*sh):Infinity;
+      const wx=o.pl.filter(q=>q.wk&&q.wv>q.v*1.05);
+      return `<div class="bcard" style="display:block;margin:0 0 8px;padding:10px 12px"><b>${k+1}. ${esc(o.c.n)}</b> <span class="tag">${REGN[{K:'kanto',J:'johto',H:'hoenn',S:'sinnoh',U:'unova',X:'kalos'}[o.c.r]]}</span> <span class="tag">${PH[o.ph]}</span>
+        <p class="note" style="margin:4px 0">${o.pl.map(q=>`${esc(q.x.name)} : ${pc(q.v*100)} par rencontre, ${q.x.w} case${q.x.w>1?'s':''} sauvage${q.x.w>1?'s':''} sur ${q.x.w+q.x.t+q.x.it}`).join(' · ')}</p>
+        <p class="note" style="margin:4px 0">Chapitre entier : ${o.c.wild} cases sauvages sur ≈ ${Math.round(o.c.nodes)} cases au total → <b>≈ ${per100.toLocaleString('fr-FR',{maximumFractionDigits:per100>=1?1:per100>=.1?2:3})} ${esc(p.name)} pour 100 cases</b>, soit 1 chromatique toutes les ≈ ${fmtN(shN)} cases, ≈ ${fmtN(shN/o.c.nodes)} parcours du chapitre.</p>
+        ${wx.length?`<p class="note" style="margin:4px 0">Météo : ${wx.map(q=>`${esc(q.x.name)} monte à ${pc(q.wv*100)} par ${WX[q.wk].n}`).join(' · ')}.</p>`:''}</div>`}).join('');
+    const sr=rows[0]&&dexDone(rows[0].c.r);
+    h+=`<p class="note" style="margin:4px 0 12px">Classement par nombre de ${esc(p.name)} rencontrés pour 100 cases parcourues (cases sauvages, dresseurs, objets, soins et champion comptés), au meilleur moment de la journée, par temps clair. Chance de chromatique du jeu : 1 sur 2 048 par rencontre, 1 sur 1 024 quand le Pokédex de la région est complet${sr?' (c\'est ton cas pour le 1er lieu)':dexc.size?'':' (importe ta collection pour que je le vérifie)'} ; les baies et bonus chromatiques la montent encore.</p>`}
+  if(gems.length)h+=gems.map(g=>`<div class="bcard" style="display:block;margin:0 0 8px;padding:10px 12px"><b>💎 ${g[1].map(k=>esc(GEMN[k]||k)).join(' / ')}</b> <span class="tag">${esc(g[4])} par combat</span>${g[3]&&WHEN[g[3]]?` <span class="tag">${WHEN[g[3]]}</span>`:''}
+      <p class="note" style="margin:4px 0">${esc(g[2])} · ${esc(g[5])}${g[6]?' · '+esc(g[6]):''}</p>
+      <p class="note" style="margin:4px 0">Après une longue série sans la trouver (50e combat à 3 %, 75e à 1,5 %, 100e à 1 %), la chance monte de 0,5 % par combat jusqu'à ce qu'elle tombe.</p></div>`).join('');
+  return h}
 function whereHTML(p){const id=p.id;const W=(WHERE.get(id)||[]).slice().sort((a,b)=>Math.max(...b.pct)-Math.max(...a.pct));
   const caught=isCaught(id);
   if(!W.length)return `<h3>Où le capturer</h3><p class="note" style="margin:6px 0 18px">${p.rar==='l'?'Les légendaires ne se trouvent pas dans les hautes herbes.':'Pas de rencontre sauvage connue : il s\'obtient par évolution, œuf, cadeau ou gemme.'}${caught?' Déjà dans ton Pokédex.':''}</p>`;
