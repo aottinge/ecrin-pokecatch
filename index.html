@@ -180,7 +180,7 @@ textarea{width:100%;min-height:90px;font:14px ui-monospace,monospace;border-radi
 </div></section>
 
 <section class="band" id="zonesec"><div class="wrap">
-  <div class="sec"><div><h2>Équipes du Souterrain</h2><p class="note" style="margin:6px 0 0">Dix Pokémon par zone, une seule place par espèce, rangés par score sur 100. Le × retire un Pokémon des équipes.</p></div></div>
+  <div class="sec"><div><h2>Équipes du Souterrain</h2><p class="note" style="margin:6px 0 0">Dix Pokémon par zone, un même Pokémon une seule fois (un Pokémon et sa Méga peuvent être ensemble), rangés par score sur 100. Le × retire un Pokémon des équipes.</p></div></div>
   <div class="zf">
     <div class="rr"><span class="lab">Raretés prises en compte</span><span id="zrar"></span></div>
     <div class="rr"><span class="lab">Options</span>
@@ -248,7 +248,7 @@ textarea{width:100%;min-height:90px;font:14px ui-monospace,monospace;border-radi
 </div>
 <div id="v-teams" hidden>
 <section class="band"><div class="wrap">
-  <div class="sec"><div><h2>Mes équipes</h2><p class="note" style="margin:6px 0 0">Compose tes équipes, donne-leur un nom : elles restent enregistrées dans ce navigateur. Les règles du jeu sont vérifiées (une seule Méga, une seule fois chaque espèce, et un seul légendaire pour les équipes Élite).</p></div>
+  <div class="sec"><div><h2>Mes équipes</h2><p class="note" style="margin:6px 0 0">Compose tes équipes, donne-leur un nom : elles restent enregistrées dans ce navigateur. Les règles du jeu sont vérifiées (une seule Méga, un même Pokémon une seule fois, mais un Pokémon et sa Méga peuvent être ensemble, et un seul légendaire pour les équipes Élite).</p></div>
     <button type="button" class="btn" id="tnew">+ Nouvelle équipe</button></div>
   <div class="team" id="tlist"></div>
   <div id="tedit"></div>
@@ -3221,7 +3221,7 @@ function renderZones(){zonesec.hidden=st.act!=='underground';if(zonesec.hidden)r
   const pool=P.filter(p=>zf.rar.includes(p.rar)&&!hid.has(p.id)&&(!zf.own||owned.has(p.id))&&(!zf.fin||p.fin)&&(!zf.mega||p.rar!=='m'));
   zgame.checked=!!zf.game;zminr.value=String(zf.minr||0);
   if(zf.game)renderZonesGame(pool);else{
-  const best=new Map();for(const p of pool){const s=best.get(p.base)||[];p.zones.forEach((v,z)=>{if(!s[z]||v>s[z].v)s[z]={p,v}});best.set(p.base,s)}
+  const best=new Map();for(const p of pool){const s=best.get(tKey(p))||[];p.zones.forEach((v,z)=>{if(!s[z]||v>s[z].v)s[z]={p,v}});best.set(tKey(p),s)}
   const cand=[];for(const [sp,arr] of best)arr.forEach((c,z)=>cand.push({sp,z,...c}));
   cand.sort((a,b)=>b.v-a.v);const used=new Set(),teams=ZONES.map(()=>[]);
   for(const c of cand){if(used.has(c.sp)||teams[c.z].length>=10||isMega(c.p)&&teams[c.z].some(x=>isMega(x.p)))continue;teams[c.z].push(c);used.add(c.sp)}
@@ -3241,8 +3241,8 @@ function renderZonesGame(pool){const own=zf.own&&Object.keys(monsx).length>0;
     V=mons.map(m=>foes.map(F=>F.reduce((a,f)=>a+cParts(m,f).value,0)/F.length));zgCache.clear();zgCache.set(key,V)}
   const cand=[];mons.forEach((m,i)=>V[i].forEach((v,z)=>cand.push({m,z,v})));cand.sort((a,b)=>b.v-a.v);
   const used=new Set(),teams=ZONES.map(()=>[]),tops0=ZONES.map((_,z)=>Math.max(1e-9,...cand.filter(c=>c.z===z).slice(0,1).map(c=>c.v)));
-  for(let r=0;r<3;r++){const done=new Set();for(;;){let bc=null;for(const c of cand){if(used.has(c.m.p.base)||done.has(c.z)||isMega(c.m.p)&&teams[c.z].some(x=>isMega(x.m.p)))continue;if(!bc||c.v/tops0[c.z]>bc.v/tops0[bc.z])bc=c}if(!bc)break;teams[bc.z].push(bc);used.add(bc.m.p.base);done.add(bc.z)}}
-  for(const c of cand){if(used.has(c.m.p.base)||teams[c.z].length>=10||isMega(c.m.p)&&teams[c.z].some(x=>isMega(x.m.p)))continue;teams[c.z].push(c);used.add(c.m.p.base)}
+  for(let r=0;r<3;r++){const done=new Set();for(;;){let bc=null;for(const c of cand){if(used.has(tKey(c.m.p))||done.has(c.z)||isMega(c.m.p)&&teams[c.z].some(x=>isMega(x.m.p)))continue;if(!bc||c.v/tops0[c.z]>bc.v/tops0[bc.z])bc=c}if(!bc)break;teams[bc.z].push(bc);used.add(tKey(bc.m.p));done.add(bc.z)}}
+  for(const c of cand){if(used.has(tKey(c.m.p))||teams[c.z].length>=10||isMega(c.m.p)&&teams[c.z].some(x=>isMega(x.m.p)))continue;teams[c.z].push(c);used.add(tKey(c.m.p))}
   teams.forEach(t=>{const a=t.slice(0,3).sort((x,y)=>y.v-x.v),b=t.slice(3).sort((x,y)=>y.v-x.v);t.splice(0,t.length,...a,...b)});
   const tops=ZONES.map((_,z)=>Math.max(1e-9,...cand.filter(c=>c.z===z).slice(0,1).map(c=>c.v)));
   zones.innerHTML=teams.map((tm,z)=>`<div class="zone"><h3>Zone ${z+1}</h3><div class="chips">${ZONES[z].map(id=>`<span class="chip" style="--c:${T.get(id).color}">${T.get(id).name}</span>`).join('')}</div>
@@ -3637,7 +3637,7 @@ function quickValue(m,boss,taste,n){const S=bossAt(boss,3,taste),mv=bestMove(m.p
   taken/=moves.length;const life=Math.min(BB.RIPOSTE,taken>0?m.hp/taken*BB.BOSS_S/(taste==='spe'?1.2:1):BB.RIPOSTE);
   return per*(life/BB.HIT+life/BB.SPECIAL*BB.SPECIAL_X)}
 function planBloc(cands,boss,taste,size=10){const ranked=cands.map(m=>({m,v:quickValue(m,boss,taste,size)})).sort((a,b)=>b.v-a.v);
-  const pool=[],seen=new Set();for(const x of ranked){if(seen.has(x.m.p.base))continue;seen.add(x.m.p.base);pool.push(x.m);if(pool.length>=size+16)break}
+  const pool=[],seen=new Set();for(const x of ranked){if(seen.has(tKey(x.m.p)))continue;seen.add(tKey(x.m.p));pool.push(x.m);if(pool.length>=size+16)break}
   const nl=a=>a.filter(m=>isLeg(m.p)).length,nm=a=>a.filter(m=>isMega(m.p)).length;let team=[];const bench=[];for(const m of pool){if(team.length<size&&!(isMega(m.p)&&nm(team)>=1))team.push(m);else bench.push(m)}let best=simAvg(team,boss,taste);
   for(let pass=0;pass<2;pass++){let imp=false;for(let i=0;i<team.length;i++)for(let j=0;j<bench.length;j++){const t2=team.slice();t2[i]=bench[j];if(nm(t2)>1)continue;const v=simAvg(t2,boss,taste);
     if(v>best*1.002){const out=team[i];team=t2;bench[j]=out;best=v;imp=true}}if(!imp)break}
@@ -3662,6 +3662,9 @@ const ZTHEME=['volcanic','flooded','dark','crystal','galleries','ancient'];
 const CBL={RAGE:8,COUNTER:.3,BURST:1,TEAM:6,GAP:1.06,ALLY:.7,LZ_HP:3,BOSS_HURT:60,HURT:{1:44,2:48,3:52,4:56,5:60},RESIST:{1:.92,2:.84,3:.76,4:.68,5:.6},
   RAID:{HP:3.3,BST:500,EXP:1.8,ADJ:{1:.88,19:.9,23:.83,24:.86,29:.79,30:.84,31:.77,32:.79,33:.79,34:.79,39:.88,40:.89,43:.73,44:.82,45:.89,56:.83,57:.9,66:.74,67:.73,68:.88,73:.84,80:.89,83:.87,84:.87,86:.81,88:.66,89:.85,96:.74,97:.77,103:.86,107:.84,108:.78,115:.76,118:.92,122:.88,128:.83,130:.94,133:.83,143:.84,147:.88,161:.71,162:.87,185:.68,199:.89,206:.8,209:.83,210:.85,211:.86,216:.84,217:.71,218:.83,220:.86,221:.84,224:.85,230:.74,236:.88,241:.78,261:.76,262:.89,287:.76,288:.9,289:.76,294:.92,295:.89,296:.79,297:.87,300:.84,302:.81,327:.92,328:.74,335:.89,338:.83,348:.92,355:.84,356:.79,363:.89,371:.91,372:.95,374:.91,375:.93,393:.82,394:.86,395:.88,398:.84,399:.84,438:.86,442:.93,452:.88,463:.88,473:.89,477:.83,499:.9,506:.88,507:.94,517:.86,518:.91,554:.79,559:.81,562:.78,563:.86,590:.93,607:.73,608:.84,609:.89,610:.89,618:.92,621:.69,622:.79,626:.78,628:.85,674:.95,690:.65,691:.93,692:.92,696:.78,697:.84,708:.81,709:.81}}};
 const LEGS=new Set([144,145,146,150,151,243,244,245,249,250,251,377,378,379,380,381,382,383,384,385,386,480,481,482,483,484,485,486,487,488,489,490,491,492,493,494,638,639,640,641,642,643,644,645,646,647,648,649,716,717,718,719,720,721,38601,38602,38603,48701,49201,49301,49302,49303,49304,49305,49306,49307,49308,49309,49310,49311,49312,49313,49314,49315,49316,64601,64602,64101,64201,64501,64801,64901,64902,64903,64904,72001,71501,71502,73801,73811,73821,73831,73841,77191]);const isLeg=p=>LEGS.has(p.id)||LEGS.has(p.base);const isMega=p=>p.rar==='m';
+/* règles d'équipe du jeu (keepOne) : un même Pokémon une seule fois, mais un Pokémon et sa Méga peuvent être ensemble ; les formes « single » (Deoxys, Motisma, Arceus…) comptent comme un seul ; Reshiram/Kyurem Blanc et Zekrom/Kyurem Noir jamais ensemble */
+const SINGLEF=new Set([386,479,487,492,493,641,642,645,646,648,649,720]),APART=[[643,[64602]],[644,[64601]]];
+const tKey=p=>SINGLEF.has(p.base)?'f'+p.base:'i'+p.id,tApart=(a,b)=>APART.some(([x,y])=>a.id===x&&y.includes(b.id)||b.id===x&&y.includes(a.id));
 const effX=(t,defs)=>Math.min(4,defs.reduce((m,d)=>m*((CH[t]||{})[d]??1),1));
 const IMMUNE={burn:[10],poison:[4,9],freeze:[15],paralysis:[],sleep:[],confusion:[]};
 const canGet=(f,s)=>s==='confusion'?true:!(IMMUNE[s]||[]).some(t=>f.types.includes(t));
@@ -3706,7 +3709,7 @@ function cParts(mon,boss){const aa=mon.L>boss.L?cmon(mon.p,{level:boss.L,rank:mo
 /* choix glouton de l'équipe (counterTeam du jeu) */
 function cTeam(c,size,legCap=Infinity){const sc=X=>{const s=X.map(a=>a.dot).sort((a,b)=>b-a).reduce((a,d,k)=>a+d*([1,.5][k]??0),0);return X.reduce((a,x)=>a+x.value,0)+s-(s>0?X.reduce((a,x)=>a+x.para,0):0)};
   const Ne=[],Ba=c.slice();while(Ne.length<size&&Ba.length){let bi=-1,bv=-Infinity;const cap=Ne.filter(x=>x.legend).length>=legCap,mcap=Ne.some(x=>isMega(x.m.p));
-    Ba.forEach((x,k)=>{if(cap&&x.legend||mcap&&isMega(x.m.p))return;const v=sc([...Ne,x]);if(v>bv){bv=v;bi=k}});if(bi<0)break;Ne.push(Ba.splice(bi,1)[0])}
+    Ba.forEach((x,k)=>{if(cap&&x.legend||mcap&&isMega(x.m.p)||Ne.some(y=>tApart(y.m.p,x.m.p)))return;const v=sc([...Ne,x]);if(v>bv){bv=v;bi=k}});if(bi<0)break;Ne.push(Ba.splice(bi,1)[0])}
   return Ne}
 
 /* Ligues Élite : Conseil 4 + Maître au Nv. 100 (STORY.CHAPTERS du jeu), équipe auto = moyenne de counterParts sur toutes les espèces adverses */
@@ -3750,15 +3753,15 @@ function renderLeague(pool){const reg=LREGS.includes(st.lreg)?st.lreg:'kanto';st
   btier.hidden=false;btier.innerHTML=[1,2,3,4,5].map(i=>`<button type="button" data-ltier="${i}" aria-pressed="${i===tier}">${TIERN[i]}</button>`).join('');
   const mem=LEAGUES.filter(l=>l.reg===reg),ids=lgFoes(reg),foes=ids.map(id=>cmon(byId.get(id),{level:100}));
   const typeName=k=>{const x=TYPES.find(t=>t.key===k||t.en===k);return x?x.name:k};
-  /* candidats : une seule fois chaque espèce (comme le jeu en Ligue Élite) */
-  const raw=candMons(pool,bf.own,bf.minr||0).map(m=>{let v=0;for(const f of foes)v+=cParts(m,f).value;return{m,uid:m.id,value:v/Math.max(1,foes.length),dot:0,para:0,legend:isLeg(m.p),sp:m.p.base}}).sort((a,b)=>b.value-a.value);
+  /* candidats : une seule fois chaque Pokémon (keepOne du jeu) */
+  const raw=candMons(pool,bf.own,bf.minr||0).map(m=>{let v=0;for(const f of foes)v+=cParts(m,f).value;return{m,uid:m.id,value:v/Math.max(1,foes.length),dot:0,para:0,legend:isLeg(m.p),sp:tKey(m.p)}}).sort((a,b)=>b.value-a.value);
   const seen=new Set(),cands=raw.filter(x=>!seen.has(x.sp)&&seen.add(x.sp));
   const team=cTeam(cands,6,1),inT=new Set(team.map(x=>x.uid));
   const bench=cands.filter(x=>!inT.has(x.uid)&&!(x.legend&&team.some(t=>t.legend))&&!(isMega(x.m.p)&&team.some(t=>isMega(t.m.p)))).slice(0,6);
   const top=Math.max(1,...cands.map(x=>x.value));
   const vsLeader=l=>{const fs=l.team.filter(id=>byId.has(id)).map(id=>cmon(byId.get(id),{level:100}));return team.map(x=>({x,v:fs.reduce((a,f)=>a+cParts(x.m,f).value,0)})).sort((a,b)=>b.v-a.v).slice(0,2).map(o=>o.x.m.p.name)};
   bdetail.innerHTML=`<div class="bcard"><div style="width:100%"><h2 style="font-size:28px">Ligue de ${REGN[reg]} <small style="font-size:16px;color:var(--mute)">${TIERN[tier]}</small></h2>
-    <div class="chips"><span class="tag">Conseil 4 puis Maître · Nv. 100 · rang ${roman(tier)}</span><span class="tag">équipe de 6 · 1 légendaire et 1 Méga max · 1 seule fois chaque espèce</span><span class="tag">soins entre chaque salle</span></div>
+    <div class="chips"><span class="tag">Conseil 4 puis Maître · Nv. 100 · rang ${roman(tier)}</span><span class="tag">équipe de 6 · 1 légendaire et 1 Méga max · 1 seule fois chaque Pokémon</span><span class="tag">soins entre chaque salle</span></div>
     ${mem.map(l=>`<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0"><b style="min-width:150px">${l.champ?'👑 ':''}${esc(l.leader)} <span class="tag">${esc(typeName(l.type))}</span></b><span>${l.team.filter(id=>byId.has(id)).map(id=>`<button type="button" data-id="${id}" title="${esc(byId.get(id).name)}" style="border:0;background:none;padding:0;cursor:pointer">${gem(byId.get(id))}</button>`).join('')}</span>${team.length?`<span class="note" style="margin:0">Tes meilleurs ici : ${vsLeader(l).map(esc).join(', ')}</span>`:''}</div>`).join('')}</div></div>`;
   bres.innerHTML='';
   const row=(x,i)=>{const m=x.m,p=m.p,o=monsx[p.id];let best=null,bv=0;for(const f of foes){const mv=Hn(asDitto(m,f),f);if(!mv)continue;const v=Ra(m,f);if(v>bv){bv=v;best=mv}}
@@ -3834,7 +3837,7 @@ function renderCounter(b,zone,isZ,pool){const tier=isZ?st.btier:0,elite=tier?Mat
     ${kn?`<p style="margin:0 0 4px"><b>Boss :</b> rang ${elite?roman(elite):'0'}, PV ×${fmt.format(kn.hp)}, puissance ×${fmt.format(kn.pw)}${tier===6?' (même équipe conseillée qu\'en Élite V)':''}</p>`:''}
     ${isZ&&zone&&zone.tips.length?`<p style="margin:0"><b>Conseillés par le jeu :</b> ${zone.tips.map(id=>byId.get(id)).filter(Boolean).map(p=>`<button type="button" class="linkish${owned.has(p.id)?' own':''}" data-id="${p.id}" style="border:0;background:none;padding:0;color:${owned.has(p.id)?'var(--ruby)':'inherit'};text-decoration:underline;cursor:pointer;font:inherit">${esc(p.name)}</button>`).join(', ')}</p>`:''}</div></div>`;
   bres.innerHTML='';
-  const cands=(()=>{const a=candMons(pool,bf.own,bf.minr||0).map(m=>({m,uid:m.id,...cParts(m,boss),legend:isLeg(m.p)})).sort((x,y)=>y.value-x.value),s=new Set();return a.filter(x=>!s.has(x.m.p.base)&&s.add(x.m.p.base))})();
+  const cands=(()=>{const a=candMons(pool,bf.own,bf.minr||0).map(m=>({m,uid:m.id,...cParts(m,boss),legend:isLeg(m.p)})).sort((x,y)=>y.value-x.value),s=new Set();return a.filter(x=>!s.has(tKey(x.m.p))&&s.add(tKey(x.m.p)))})();
   const team=cTeam(cands,size,legCap);const inT=new Set(team.map(x=>x.uid));
   const bench=cands.filter(x=>!inT.has(x.uid)&&(!tier||!x.legend||!team.some(t=>t.legend))&&!(isMega(x.m.p)&&team.some(t=>isMega(t.m.p)))).sort((x,y)=>y.value-x.value).slice(0,isZ?6:8);
   const top=Math.max(1,...cands.map(x=>x.value));
@@ -3978,7 +3981,8 @@ const TSIZES=[[6,'Combat (6)'],[10,'Boss Pokébloc (10)'],[3,'Souterrain (3)'],[
 let lastRec=null,tq='',townOnly=null,tmsg='',tdel=null;
 function newTeam(name,mons=[],size=6,elite=false){const tm={elite,id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:name||'Équipe '+(TEAMS.length+1),size,mons:mons.slice(0,size),at:Date.now()};TEAMS.unshift(tm);saveTeams();return tm}
 function teamRule(mons,id,elite){const p=byId.get(id);if(!p)return'Pokémon inconnu.';const ps=mons.map(i=>byId.get(i)).filter(Boolean);
-  if(ps.some(x=>x.base===p.base))return`${p.name} : cette espèce est déjà dans l'équipe.`;
+  {const q=ps.find(x=>tKey(x)===tKey(p));if(q)return q.id===p.id?`${p.name} est déjà dans l'équipe.`:`Une seule forme à la fois : ${q.name} est déjà dans l'équipe.`}
+  {const q=ps.find(x=>tApart(x,p));if(q)return`${p.name} et ${q.name} ne peuvent pas être dans la même équipe.`}
   if(elite&&isLeg(p)&&ps.some(isLeg))return`Équipe Élite : un seul légendaire (${ps.find(isLeg).name} y est déjà).`;
   if(isMega(p)&&ps.some(isMega))return`Une seule Méga par équipe (${ps.find(isMega).name} y est déjà).`;return null}
 function teamInfo(tm){const ps=tm.mons.map(i=>byId.get(i)).filter(Boolean);if(!ps.length)return'';
