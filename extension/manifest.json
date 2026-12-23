@@ -1,13 +1,44 @@
 {
   "manifest_version": 3,
   "name": "Écrin PokéCatch – synchro",
-  "version": "1.1",
-  "description": "Met à jour automatiquement ta collection PokéCatch sur Écrin PokéCatch. Lecture seule, aucun mot de passe.",
-  "permissions": ["storage"],
-  "action": {"default_popup": "popup.html", "default_title": "Écrin PokéCatch"},
-  "icons": {"128": "icon128.png"},
+  "version": "1.2",
+  "description": "Met à jour automatiquement ta collection PokéCatch sur Écrin PokéCatch et te prévient quand tes Méga suivies sont obtenables. Lecture seule, aucun mot de passe.",
+  "permissions": [
+    "storage",
+    "alarms",
+    "notifications"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Écrin PokéCatch"
+  },
+  "icons": {
+    "128": "icon128.png"
+  },
   "content_scripts": [
-    {"matches": ["https://pokecatch-online.app/*"], "js": ["game.js"], "run_at": "document_idle"},
-    {"matches": ["https://aottinge.github.io/ecrin-pokecatch/*"], "js": ["site.js"], "run_at": "document_idle"}
-  ]
+    {
+      "matches": [
+        "https://pokecatch-online.app/*"
+      ],
+      "js": [
+        "game.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://aottinge.github.io/ecrin-pokecatch/*"
+      ],
+      "js": [
+        "site.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "host_permissions": [
+    "https://qglircqqrtgdvxawisoz.supabase.co/storage/v1/object/public/day/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  }
 }

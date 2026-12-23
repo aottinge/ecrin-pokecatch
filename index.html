@@ -137,6 +137,7 @@ textarea{width:100%;min-height:90px;font:14px ui-monospace,monospace;border-radi
 .bcard>.pic{width:88px;height:88px}
 .team{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
 .tm{display:grid;grid-template-columns:22px 48px minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;cursor:pointer}
+.bell{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:1px 7px;margin-left:8px;cursor:pointer;font-size:13px;filter:grayscale(1);opacity:.55;vertical-align:1px}.bell[aria-pressed=true]{filter:none;opacity:1;border-color:var(--ruby);background:color-mix(in srgb,var(--ruby) 12%,var(--card))}
 .mc{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card)}.mc .w{display:block;font-size:13px;color:var(--mute);margin-top:3px}.mc .w b{color:var(--ink,inherit)}.mc .tag{margin-left:6px}
 .tm .pic{width:48px;height:48px}.tm em{font-style:normal;color:var(--mute)}.tm b{display:block;line-height:1.2}.tm span.w{font-size:12px;color:var(--mute);display:block}
 .tm.own{border-color:var(--ruby)}
@@ -237,6 +238,7 @@ textarea{width:100%;min-height:90px;font:14px ui-monospace,monospace;border-radi
 <div id="v-mega" hidden>
 <section class="band"><div class="wrap">
   <div class="sec"><div><h2>Où trouver les Méga-Gemmes</h2><p class="note" style="margin:6px 0 0">Les 42 gemmes et toutes leurs sources, lues dans le code du jeu. Sauf l'histoire, toutes demandent d'avoir battu la Ligue de Kalos. La gemme normale et la gemme chromatique se comptent à part : une source qui donne une gemme a environ 10 % de chances de donner la version chromatique. 🏅 indique le chapitre de l'histoire où se trouve le lieu : il porte le nom du badge qu'on gagne à la fin.</p></div><span class="note" id="mstat"></span></div>
+  <div class="zone" id="malert" style="margin:12px 0"></div>
   <div class="zf" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0">
     <input id="megq" type="search" placeholder="Chercher une gemme ou un Pokémon" style="flex:1;min-width:200px">
     <label id="mmissw" hidden style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="mmiss"> Seulement celles qui me manquent</label>
@@ -288,7 +290,7 @@ textarea{width:100%;min-height:90px;font:14px ui-monospace,monospace;border-radi
 <dialog id="dlg" aria-labelledby="dlgt">
   <h2 id="dlgt" style="font-size:26px">Importer ma collection</h2>
   <p class="note" style="margin:8px 0 0">Ton mot de passe ne quitte jamais PokéCatch : le bouton lit seulement la sauvegarde que le jeu garde dans ton navigateur.</p>
-  <p class="note" style="margin:8px 0 0"><b>Le plus simple :</b> installe l'<a href="extension.zip" download>extension Chrome</a> (dézippe-la, va sur <code>chrome://extensions</code>, active le « Mode développeur », puis « Charger l'extension non empaquetée » et choisis le dossier). Ensuite, ta collection se met à jour toute seule dès que tu joues à PokéCatch puis reviens ici.</p>
+  <p class="note" style="margin:8px 0 0"><b>Le plus simple :</b> installe l'<a href="extension.zip" download>extension Chrome</a> (dézippe-la, va sur <code>chrome://extensions</code>, active le « Mode développeur », puis « Charger l'extension non empaquetée » et choisis le dossier). Ensuite, ta collection se met à jour toute seule dès que tu joues à PokéCatch puis reviens ici. Depuis la version 1.2, elle te prévient aussi quand tes Méga suivies (🔔 dans l'onglet Méga-Gemmes) sont obtenables. Pour mettre à jour : remplace le dossier par la nouvelle version, puis clique sur ↻ sur la carte de l'extension dans <code>chrome://extensions</code> et accepte les notifications.</p>
   <p class="msg" id="extst" role="status"></p>
   <p class="note" style="margin:8px 0 0">Sans extension :</p>
   <ol>
@@ -3924,7 +3926,97 @@ const MEGA_METH={story:['🎁','Histoire de Kalos','Une seule fois, en jouant l\
 let megaHave={g:new Set(),s:new Set()};try{const o=JSON.parse(localStorage.getItem('ecrin-mega')||'null');if(o)megaHave={g:new Set(o.g),s:new Set(o.s)}}catch(e){}
 const saveMega=()=>{try{localStorage.setItem('ecrin-mega',JSON.stringify({g:[...megaHave.g],s:[...megaHave.s]}))}catch(e){}};
 let mf={m:'',q:'',miss:false};
-function renderMega(){const known=megaHave.g.size+megaHave.s.size>0;
+/* ---------- Horloge Méga : quand chaque Méga-Gemme est obtenable (calcul du jeu : WEATHER, MegaChapters, Mega.drop/spot, MegaRaid) ---------- */
+const MC=(()=>{
+const SLOT=36e5,CHANCE=.54,EVENT=.075,DAYL={sun:1},TR={rain:['snow'],storm:['rain','snow'],snow:['rain','blizzard'],blizzard:['snow','rain']},CALM={storm:'rain',blizzard:'snow'};
+const K=s=>{let g=2166136261;for(const c of s)g=Math.imul(g^c.charCodeAt(0),16777619);g^=g>>>16;g=Math.imul(g,2246822507);g^=g>>>13;g=Math.imul(g,3266489909);g^=g>>>16;return(g>>>0)/4294967296};
+const night=t=>{const h=new Date(t).getHours();return h>=20||h<8};
+/* événements Méga des chapitres : [gemme, Méga, chapitre, lieux, météo imposée] */
+const EV=[['slowbronite',70801,4,['Route 12-13'],'rain'],['gyaradosite',71301,20,['Lac Colère'],'storm'],['absolite',73591,37,['Route 120'],'storm'],['abomasite',74601,55,['Route 216','Route 217'],'blizzard'],['pidgeotite',70181,0,['Route 1','Route 2'],'gale'],['manectite',73101,33,['Route 110'],'storm'],['altarianite',73341,35,['Route 114'],'gale'],['glalitite',73621,38,['Sommet du Mont Mémoria'],'snow'],['sharpedonite',73191,39,['Route 124'],'rain'],['lucarionite',74481,89,['Tour Maîtrise'],null]];
+const EVCH={4:'Kanto : Badge Âme',20:'Johto : Lac Colère',37:'Hoenn : Badge Plume',55:'Sinnoh : Badge Glaçon',0:'Kanto : Badge Roche',33:'Hoenn : Badge Dynamo',35:'Hoenn : Mont Chimnée',38:'Hoenn : Mont Mémoria',39:'Hoenn : Badge Esprit',89:'Kalos : Badge Végétal'};
+const evOn=(key,j)=>{let g=0;while(g<16&&K('mraid:'+key+'|'+(j-g))<EVENT)g++;return g%2===1};
+/* lieux à météo : [chapitre, lieu, climat du lieu, climat du chapitre] */
+const WX={blastoisinite:[[0,'Route 1',{rain:2,storm:.5},{rain:7,storm:1.5}],[7,'Route 1',{rain:2,storm:.5},{rain:10,storm:2.5}],[1,'Pont Pépite',{rain:3,storm:1},{rain:7,snow:1,storm:2}]],
+ swampertite:[[31,'Route 104',{sun:3,rain:1,storm:.5},{rain:8,sun:8,storm:2}],[36,'Route 104',{sun:3,rain:1,storm:.5},{sand:6,sun:7,rain:1,storm:.5}]],
+ medichamite:[[38,'Sommet du Mont Mémoria',{fog:3,rain:1,snow:1},{rain:8,sun:5,storm:2,fog:3,snow:1}]],
+ cameruptite:[[34,'Route 112',{sun:2,rain:1,storm:.5},{rain:4,sun:7,storm:1.5,ash:4}]]};
+function baseWx(ch,D,P,j){let h=0;while(h<64&&K('ch'+ch+'|'+(j-h))<CHANCE)h++;if(h%2===0)return null;const R=night(j*SLOT);
+  const G=Object.entries(P).filter(([w])=>!(R&&DAYL[w]));if(!G.length)return null;const tot=G.reduce((s,[,v])=>s+v,0);let O=K(j+'|ch'+ch)*tot,c=G[0][0];for(const[w,v]of G)if((O-=v)<=0){c=w;break}
+  const ok=w=>D[w]&&!(R&&DAYL[w]);return ok(c)?c:(TR[c]||[]).find(ok)||null}
+function wxAt(ch,place,D,P,j){const ev=EV.find(e=>e[2]===ch&&e[4]&&e[3].includes(place));if(ev&&evOn(ev[0],j))return ev[4];const w=baseWx(ch,D,P,j);return ev&&w===ev[4]&&CALM[w]?CALM[w]:w}
+const CH={blastoisinite:['Kanto : Badge Roche · Route 1','Kanto : Badge Terre · Route 1','Kanto : Badge Cascade · Pont Pépite'],swampertite:['Hoenn : Badge Roche · Route 104','Hoenn : Badge Balance · Route 104'],medichamite:['Hoenn : Mont Mémoria · Sommet du Mont Mémoria'],cameruptite:['Hoenn : Badge Chaleur · Route 112']};
+const TIMEAT={charizardite:'Kanto : Route 3 (Badge Cascade) ou Route 9 (Badge Prisme)',banettite:'Hoenn : Mont Mémoria · Sommet (avec Polichombr dans l\'équipe)',blazikenite:'Hoenn : Badge Roche · Routes 102-103',houndoominite:'partout où vivent Malosse et Démolosse',beedrillite:'Kanto : Forêt de Jade (Badge Roche ou Badge Terre)',pinsirite:'Johto : Parc Naturel (Badge Brume) ou Parc Safari',scizorite:'Johto : Parc Naturel (Badge Brume)',heracronite:'Johto : Route 33 (Badge Essaim) ou Route 42 (Lac Colère)'};
+/* gemmes liées à l'heure : jour = 8 h-20 h, nuit = 20 h-8 h */
+const TIME={charizardite:'night',banettite:'night',blazikenite:'night',houndoominite:'night',beedrillite:'day',pinsirite:'day',scizorite:'day',heracronite:'day'};
+const WXN={rain:'pluie',storm:'orage',fog:'brouillard',sun:'soleil',snow:'neige',blizzard:'blizzard',gale:'bourrasque'};
+const WXW={blastoisinite:'rain',swampertite:'rain',medichamite:'fog',cameruptite:'sun'};
+/* fenêtres de [from,to) sur les "hours" prochaines heures pour une gemme */
+function windows(key,from=Date.now(),hours=24*7){key=tag(key);const j0=Math.floor(from/SLOT),out=[];let cur=null;
+  const push=(a,b,where)=>{if(cur&&cur.to===a){cur.to=b;for(const w of where.split(' / '))if(!cur.ws.includes(w))cur.ws.push(w);cur.where=cur.ws.join(' / ')}else{cur={from:a,to:b,where,ws:where.split(' / ')};out.push(cur)}};
+  const ev=EV.find(e=>e[0]===key);
+  for(let j=j0;j<j0+hours;j++){const a=Math.max(from,j*SLOT),b=(j+1)*SLOT;
+    if(ev){if(evOn(key,j))push(a,b,(EVCH[ev[2]].endsWith(ev[3][0])?EVCH[ev[2]]:EVCH[ev[2]]+' · '+ev[3].join(' ou ')))}
+    else if(WX[key]){const ws=WX[key].map((x,i)=>wxAt(x[0],x[1],x[2],x[3],j)===WXW[key]?CH[key][i]:null).filter(Boolean);if(ws.length)push(a,b,ws.join(' / '))}
+    else if(TIME[key]){for(let t=j*SLOT;t<b;t+=15*6e4){const n=night(t);if(n===(TIME[key]==='night'))push(Math.max(from,t),t+15*6e4,TIMEAT[key])}}}
+  return out}
+const tag=k=>String(k).replace(/-[xy]$/,'');
+const kind=k=>{const key=tag(k);return EV.some(e=>e[0]===key)?'event':WX[key]?'weather':TIME[key]?'time':null};
+/* raid Méga légendaire : le mardi (heure de Paris), boss de la semaine dans le fichier du jour du jeu */
+const paris=t=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(t);
+const isTue=t=>new Date(paris(t)+'T12:00:00Z').getUTCDay()===2;
+const fh=t=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+const DAYURL='https://qglircqqrtgdvxawisoz.supabase.co/storage/v1/object/public/day/';
+/* notifications à envoyer : un seul envoi par fenêtre, jusqu'à 10 min avant le début */
+function due(watch,now,sent,day){const out=[];
+  for(const g of (watch&&watch.g)||[]){const k=kind(g.key);if(!k)continue;const w=windows(g.key,now-2*864e5,24*3).find(w=>w.from-6e5<=now&&now<w.to);if(!w)continue;const id=g.key+'@'+w.from;if(sent[id])continue;
+    const soon=now<w.from,when=(soon?'De '+fh(w.from)+' à ':'Jusqu\'à ')+fh(w.to);
+    const body=k==='event'?`${g.mega} est sur la route : ${w.where}. ${when}. Chaque victoire a 3 % de chances de donner la ${g.name}.`
+      :k==='weather'?`${WXN[WXW[g.key]][0].toUpperCase()+WXN[WXW[g.key]].slice(1)} sur ${w.where}. ${when}. La ${g.name} peut tomber sur les sauvages de la famille.`
+      :`${TIME[tag(g.key)]==='night'?'C\'est la nuit':'C\'est le jour'} : ${w.where}. ${when}. La ${g.name} peut tomber.`;
+    out.push({id,title:(soon?'Dans '+Math.max(1,Math.ceil((w.from-now)/6e4))+' min : ':'')+(k==='event'?g.mega+' apparaît':g.name+' obtenable'),body})}
+  if(day&&day.mega&&isTue(now)){const b=+day.mega.boss,r=((watch&&watch.r)||[]).find(x=>+x.id===b),id='raid@'+day.mega.week;if(r&&!sent[id])out.push({id,title:r.name+' en raid aujourd\'hui',body:'Le raid Méga légendaire est ouvert aujourd\'hui, mardi, avec '+r.name+'.'})}
+  return out}
+return{DAYURL,due,fh,K,EV,evOn,wxAt,windows,kind,TIME,WXW,WXN,isTue,paris,SLOT}})();
+
+/* ---------- Alertes Méga : choisir des Méga et être prévenu quand elles sont obtenables ---------- */
+const RAIDM=[71501,71502,73801,73811,73821,73831,73841,77191];
+let MW={g:[],r:[]};try{const o=JSON.parse(localStorage.getItem('ecrin-watch')||'null');if(o)MW={g:o.g||[],r:o.r||[]}}catch(e){}
+let extOn=false,DAYF=null,dayTried=0,mnTimer=null;
+const watchPayload=()=>({g:MW.g.map(k=>({key:k,name:GEMN[k],mega:(byId.get(GEMM[k])||{}).name||GEMN[k]})),r:MW.r.map(id=>({id,name:(byId.get(id)||{}).name||String(id)}))});
+const sendWatch=()=>window.postMessage({ecrinExt:'watch',watch:watchPayload()},location.origin);
+const saveMW=()=>{try{localStorage.setItem('ecrin-watch',JSON.stringify(MW))}catch(e){}sendWatch()};
+function loadDay(){if(dayTried&&Date.now()-dayTried<36e5)return;dayTried=Date.now();
+  fetch(MC.DAYURL+MC.paris(Date.now())+'.json').then(r=>r.ok?r.json():null).then(j=>{if(j){DAYF={mega:j.mega,megaNext:j.megaNext};if(st.view==='mega')renderMega()}}).catch(()=>{})}
+const fdt=t=>new Date(t).toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+function curWin(k,now=Date.now()){const ws=MC.windows(k,now-2*864e5,24*9);return{now:ws.find(w=>w.from<=now&&now<w.to)||null,next:ws.filter(w=>w.from>now).slice(0,4)}}
+const KINDT={event:'⚡ Le Méga se promène sur la route (3 % de gemme par victoire)',weather:'🌿 Sauvages de la famille, seulement par ',time:'🌿 Sauvages de la famille, seulement '};
+function kindTxt(k){const t=MC.kind(k);return t==='weather'?KINDT.weather+MC.WXN[MC.WXW[k]]:t==='time'?KINDT.time+(MC.TIME[k.replace(/-[xy]$/,'')]==='night'?'la nuit (20 h - 8 h)':'le jour (8 h - 20 h)'):KINDT.event}
+const bell=k=>MC.kind(k)?`<button type="button" class="bell" data-wg="${k}" aria-pressed="${MW.g.includes(k)}" title="${MW.g.includes(k)?'Ne plus me prévenir':'Me prévenir quand elle est obtenable'}">🔔</button>`:'';
+function alertHTML(){const now=Date.now();
+  const rows=MW.g.filter(k=>MC.kind(k)).map(k=>({k,c:curWin(k,now)})).sort((a,b)=>(a.c.now?0:a.c.next[0]?a.c.next[0].from:Infinity)-(b.c.now?0:b.c.next[0]?b.c.next[0].from:Infinity));
+  const gl=rows.map(({k,c})=>{const p=byId.get(GEMM[k]);const w=c.now||c.next[0];
+    return `<div class="mc">${p?gem(p):''}<div><b>${esc(p?p.name:'')} · ${esc(GEMN[k])}</b><span class="w">${kindTxt(k)}</span>
+    ${c.now?`<span class="w"><b style="color:var(--ruby);display:inline">Obtenable maintenant</b>, jusqu'à ${MC.fh(c.now.to)} : ${esc(c.now.where)}</span>`:w?`<span class="w"><b style="display:inline">Prochaine fois :</b> ${fdt(w.from)} → ${MC.fh(w.to)} : ${esc(w.where)}</span>`:'<span class="w">Pas dans les 7 prochains jours.</span>'}
+    ${c.next.slice(c.now?0:1,c.now?3:4).length?`<span class="w">Ensuite : ${c.next.slice(c.now?0:1,c.now?3:4).map(x=>fdt(x.from)+' → '+MC.fh(x.to)).join(' ; ')}</span>`:''}</div>${bell(k)}</div>`}).join('');
+  const now2=Date.now(),tue=MC.isTue(now2),dm=DAYF&&DAYF.mega,dn=DAYF&&DAYF.megaNext;
+  const bossTxt=tue&&dm?`Aujourd'hui (mardi) : <b>${esc((byId.get(+dm.boss)||{}).name||'')}</b>.`:dn?`Mardi ${new Date(dn.week+'T12:00:00Z').toLocaleDateString('fr-FR',{day:'numeric',month:'long'})} : <b>${esc((byId.get(+dn.boss)||{}).name||'')}</b>.`:'Le boss de la semaine s\'affiche ici sur le site GitHub (il est lu dans le fichier du jour du jeu).';
+  const rl=`<div class="pills" style="margin:6px 0">${RAIDM.map(id=>{const p=byId.get(id);return p?`<button type="button" data-wr="${id}" aria-pressed="${MW.r.includes(id)}">${MW.r.includes(id)?'🔔 ':''}${esc(p.name)}</button>`:''}).join('')}</div>`;
+  const notif=extOn?'<p class="note" style="margin:6px 0 0">🧩 L\'extension Écrin te prévient sur cet ordinateur, même quand ce site est fermé (Chrome doit être ouvert).</p>'
+    :('Notification' in window&&/github\.io$/.test(location.hostname)?(Notification.permission==='granted'?'<p class="note" style="margin:6px 0 0">🔔 Notifications activées tant que cette page reste ouverte. Avec l\'extension Écrin 1.2, tu es prévenu même page fermée.</p>':'<p style="margin:6px 0 0"><button type="button" id="mnotif" class="linkish">🔔 Activer les notifications sur cet ordinateur</button> <span class="note">Tant que cette page est ouverte, ou tout le temps avec l\'extension Écrin 1.2.</span></p>')
+     :'<p class="note" style="margin:6px 0 0">Pour être prévenu, ouvre le site GitHub (aottinge.github.io/ecrin-pokecatch) avec l\'extension Écrin 1.2.</p>');
+  return `<h3>🔔 Mes alertes Méga</h3><p class="note" style="margin:0 0 8px">Clique sur 🔔 à côté d'une gemme plus bas pour la suivre. Les heures viennent du calcul du jeu (météo et événements par heure, vérifiés sur son code). Il faut avoir battu la Ligue de Kalos et débloqué le chapitre. Rare exception : un légendaire errant dans le chapitre impose sa propre météo.</p>
+    ${gl?`<div class="team" style="grid-template-columns:repeat(auto-fill,minmax(360px,1fr))">${gl}</div>`:'<p class="note">Aucune gemme suivie pour l\'instant.</p>'}
+    <h3 style="margin-top:14px">⚡ Raid Méga légendaire</h3><p class="note" style="margin:0">Ouvert seulement le mardi (heure de Paris), un boss différent chaque semaine. ${bossTxt} Choisis ceux pour lesquels tu veux être prévenu :</p>${rl}${notif}`}
+function megaNotifyTick(){if(extOn||!('Notification' in window)||Notification.permission!=='granted')return;let sent={};try{sent=JSON.parse(localStorage.getItem('ecrin-sent')||'{}')}catch(e){}
+  const now=Date.now();for(const n of MC.due(watchPayload(),now,sent,DAYF)){sent[n.id]=now;try{new Notification(n.title,{body:n.body,icon:'favicon.svg',tag:n.id})}catch(e){}}
+  for(const k in sent)if(now-sent[k]>9*864e5)delete sent[k];try{localStorage.setItem('ecrin-sent',JSON.stringify(sent))}catch(e){}}
+function megaWatchClick(e){const g=e.target.closest('[data-wg]'),r=e.target.closest('[data-wr]'),n=e.target.closest('#mnotif');
+  if(g){const k=g.dataset.wg;MW.g=MW.g.includes(k)?MW.g.filter(x=>x!==k):[...MW.g,k];saveMW();renderMega();return true}
+  if(r){const id=+r.dataset.wr;MW.r=MW.r.includes(id)?MW.r.filter(x=>x!==id):[...MW.r,id];saveMW();renderMega();return true}
+  if(n){Notification.requestPermission().then(()=>{megaNotifyTick();renderMega()});return true}return false}
+setInterval(()=>{megaNotifyTick();loadDay();if(st.view==='mega'&&document.getElementById('malert'))document.getElementById('malert').innerHTML=alertHTML()},60000);
+
+function renderMega(){const known=megaHave.g.size+megaHave.s.size>0;loadDay();malert.innerHTML=alertHTML();
   mmeth.innerHTML=[['','Toutes'],...Object.entries(MEGA_METH).map(([k,v])=>[k,v[0]+' '+v[1]])].map(([k,n])=>`<button type="button" data-mm="${k}" aria-pressed="${mf.m===k}">${n}</button>`).join('');
   mmiss.checked=mf.miss;mmissw.hidden=!known;
   const q=norm(mf.q.trim());
@@ -3933,11 +4025,12 @@ function renderMega(){const known=megaHave.g.size+megaHave.s.size>0;
   const sec=Object.entries(MEGA_METH).filter(([k])=>!mf.m||mf.m===k).map(([k,[ic,ti,txt]])=>{
     const rows=MEGA_SRC.filter(r=>r[0]===k&&r[1].some(okGem));if(!rows.length)return'';
     return `<div class="zone" style="grid-column:1/-1"><h3>${ic} ${ti}</h3><p class="note" style="margin:0 0 10px">${txt}</p><div class="team">${rows.map(([,gs,at,wh,rate,det,ch])=>{const g0=gs.filter(okGem),p=byId.get(GEMM[g0[0]]);
-      return `<div class="mc">${p?gem(p):''}<div><b>${g0.map(g=>esc(GEMN[g])).join(' / ')}</b><span class="w">${g0.map(g=>esc((byId.get(GEMM[g])||{}).name||'')).join(' / ')}${badge(g0[0])}</span><span class="w"><b style="display:inline">${esc(at)}</b>${wh?' · '+WHEN[wh]:''}</span><span class="w">${esc(det)}</span>${ch?`<span class="w">🏅 Chapitre ${esc(ch)}</span>`:''}</div><span class="num" style="font:700 16px Sora,sans-serif;color:var(--ruby)">${rate}</span></div>`}).join('')}</div></div>`}).join('');
+      return `<div class="mc">${p?gem(p):''}<div><b>${g0.map(g=>esc(GEMN[g])).join(' / ')}</b>${k==='story'||k==='goal'?'':g0.filter(k=>MC.kind(k)).slice(0,1).map(bell).join('')}<span class="w">${g0.map(g=>esc((byId.get(GEMM[g])||{}).name||'')).join(' / ')}${badge(g0[0])}</span><span class="w"><b style="display:inline">${esc(at)}</b>${wh?' · '+WHEN[wh]:''}</span><span class="w">${esc(det)}</span>${ch?`<span class="w">🏅 Chapitre ${esc(ch)}</span>`:''}</div><span class="num" style="font:700 16px Sora,sans-serif;color:var(--ruby)">${rate}</span></div>`}).join('')}</div></div>`}).join('');
   megalist.innerHTML=sec||'<p class="note">Aucune gemme avec ces filtres.</p>';
   const nGot=known?Object.keys(GEMN).filter(k=>megaHave.g.has(k)).length:0;
   mstat.textContent=known?`${nGot} / 42 gemmes normales · ${Object.keys(GEMN).filter(k=>megaHave.s.has(k)).length} / 42 chromatiques`:'42 Méga-Gemmes';
   count.textContent='Méga-Gemmes'}
+megalist.addEventListener('click',megaWatchClick);malert.addEventListener('click',megaWatchClick);
 mmeth.onclick=e=>{const b=e.target.closest('[data-mm]');if(b){mf.m=b.dataset.mm;renderMega()}};
 megq.oninput=()=>{mf.q=megq.value;renderMega()};mmiss.onchange=()=>{mf.miss=mmiss.checked;renderMega()};
 
@@ -3959,7 +4052,8 @@ function doImport(replace){const r=parseImport(paste.value);const ids=r&&r.ids;i
   if(r.mega){megaHave={g:new Set(r.mega.g),s:new Set(r.mega.s)};saveMega()}
   const known=ids.filter(i=>byId.has(i)).length;
   impmsg.textContent=`${ids.length} Pokémon lus, dont ${known} présents dans la tier list. Ta liste en compte maintenant ${owned.size}.`+(r.dex?` Pokédex : ${dexc.size} espèces capturées.`:' Pas de Pokédex dans ce texte : refais le favori pour l\'onglet « À capturer ».');renderView()}
-window.addEventListener('message',e=>{const d=e.data;if(e.source!==window||!d||d.ecrinExt!=='sync'||typeof d.txt!=='string')return;
+window.addEventListener('message',e=>{const d=e.data;if(e.source===window&&d&&d.ecrinExt==='here'){if(!extOn){extOn=true;sendWatch();if(st.view==='mega')renderMega()}return}
+  if(e.source!==window||!d||d.ecrinExt!=='sync'||typeof d.txt!=='string')return;if(!extOn){extOn=true;sendWatch()}
   const at=+d.at||0,prev=+localStorage.getItem('ecrin-extat')||0,t=new Date(at);
   const when=t.toLocaleDateString('fr-FR')+' à '+t.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
   if(at>prev){const keep=paste.value;paste.value=d.txt;doImport(true);paste.value=keep;localStorage.setItem('ecrin-extat',String(at))}
